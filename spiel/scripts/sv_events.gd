@@ -3,7 +3,7 @@ extends Node3D
 ## Der Gastgeber entscheidet, go() läuft auf allen PCs.
 
 const LOOT := {"tod": ["SOFORTTOD", "Jeder Treffer tötet, 15 Sekunden", "†", Color(1.0, 0.3, 0.2)], "geld": ["DOPPELTES GELD", "20 Sekunden lang", "$", Color(0.5, 1.0, 0.6)], "muni": ["VOLLE MUNITION", "Für alle", "≡", Color(0.4, 0.75, 1.0)], "bombe": ["VERNICHTUNG", "Alle Gegner auf dem Feld fallen", "!", Color(1.0, 0.75, 0.2)]}
-const WAVES := {"nebel": "Angriff im Nebel", "turbo": "Raserei, sie rennen", "geist": "Getarnte Truppen", "leiche": "Kettenreaktion, haltet Abstand", "feuer": "Artilleriebeschuss, bleibt in Bewegung"}
+const WAVES := {"nebel": "Angriff im Nebel", "sturm": "Das Wetter schlägt um", "turbo": "Raserei, sie rennen", "geist": "Getarnte Truppen", "leiche": "Kettenreaktion, haltet Abstand", "feuer": "Artilleriebeschuss, bleibt in Bewegung"}
 # Kennung, Name, Wirkung, Höchststand
 const CARDS := [["dmg", "Harte Kerne", "12 % mehr Schaden", 6], ["hp", "Dickes Fell", "20 Leben mehr", 5], ["fast", "Geölte Finger", "12 % schneller nachladen", 4], ["speed", "Leichte Stiefel", "6 % schneller laufen", 4], ["spez", "Zweitbatterie", "Spezialausrüstung lädt 30 % schneller", 4],
 	["frei", "Glückspatrone", "Jeder achte Schuss kostet keine Munition", 4], ["reg", "Zähes Blut", "Heilung setzt eine Sekunde früher ein", 3], ["head", "Falkenauge", "25 % mehr Schaden bei Kopfschüssen", 4], ["raub", "Blutsauger", "Jeder Abschuss heilt 7 Leben", 4], ["frag", "Bombengürtel", "Jede Welle eine Granate mehr", 3]]
@@ -65,10 +65,12 @@ func go(what: String, id := 0, at := Vector3.ZERO, s := "") -> void:
 			if not things.has(id): return
 			var k: String = things[id].k; things[id].n.queue_free(); things.erase(id); if k != "kiste": _boon(k)
 		"welle":
+			if special == "sturm" and g.mt.storm: g.mt.storm.stop(); g.mt.storm = null
 			if special: g.mu.erase(special); if special == "nebel": g.world.env.fog_sky_affect = 0.0; g.world.set_time(g.world.is_night)
 			if special == "geist": for b in g.bots: b.ghost(0.0)
 			special = s if WAVES.has(s) and not g.mu.has(s) else ""
 			if special: g.mu[special] = true
+			if special == "sturm": g.mt.storm = preload("res://scripts/weather.gd").new(); g.mt.add_child(g.mt.storm); g.mt.storm.setup(g.world, g.map_i)
 		"auftrag":
 			job = {k = s, t = float(id if s != "kopf" else at.x), at = at, nid = id, p = 0.0, win = 1000 + 150 * g.wave}; if s == "zone": job.t = 100.0
 			if s == "zone": job_node = g._flag_node(at, 5.0); g.flag_color({node = job_node}, HUD.GOLD)

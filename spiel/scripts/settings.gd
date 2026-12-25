@@ -54,6 +54,8 @@ static var shake := 1.0
 static var gamma := 1.0
 static var grain := true
 static var sharp := 1.0
+static var look := 0        # Bildstil
+static var rays := true      # Sonnenstrahlen und Tropfen
 static var fps_max := 0
 static var vol_sfx := 1.0
 static var vol_guns := 1.0
@@ -70,7 +72,7 @@ static var cls := 0
 static var skin := 0            # Soldatenmodell
 static var auto_gfx := true
 static var suit := 0            # Uniform
-const KEYS := ["sens", "ads_sens", "fov_h", "invert", "toggle_ads", "toggle_sprint", "quality", "scale", "fullscreen", "vsync", "vol_master", "vol_music", "primary", "secondary", "camo", "mode", "map", "diff", "night", "xp", "total_kills", "wins", "show_fps", "nick", "atts", "classes", "cls", "skin", "suit", "auto_gfx", "best_wave", "orders", "wkills", "camp", "fate", "keys", "toggle_crouch", "auto_reload", "xh_style", "xh_size", "xh_thick", "xh_col", "xh_dyn", "hud_scale", "hud_alpha", "show_dmg", "show_bars", "show_map", "show_hit", "foe_col", "shake", "gamma", "grain", "sharp", "fps_max", "vol_sfx", "vol_guns", "vol_hit", "rules", "daily_last", "daily_run", "daily_n", "stats", "medals", "feats", "prestige", "title", "tracer", "killfx", "special"]
+const KEYS := ["look", "rays", "sens", "ads_sens", "fov_h", "invert", "toggle_ads", "toggle_sprint", "quality", "scale", "fullscreen", "vsync", "vol_master", "vol_music", "primary", "secondary", "camo", "mode", "map", "diff", "night", "xp", "total_kills", "wins", "show_fps", "nick", "atts", "classes", "cls", "skin", "suit", "auto_gfx", "best_wave", "orders", "wkills", "camp", "fate", "keys", "toggle_crouch", "auto_reload", "xh_style", "xh_size", "xh_thick", "xh_col", "xh_dyn", "hud_scale", "hud_alpha", "show_dmg", "show_bars", "show_map", "show_hit", "foe_col", "shake", "gamma", "grain", "sharp", "fps_max", "vol_sfx", "vol_guns", "vol_hit", "rules", "daily_last", "daily_run", "daily_n", "stats", "medals", "feats", "prestige", "title", "tracer", "killfx", "special"]
 
 static func vfov() -> float: return rad_to_deg(2.0 * atan(tan(deg_to_rad(fov_h) * 0.5) * 9.0 / 16.0))
 static func level() -> int: return 1 + int(sqrt(xp / 400.0))
@@ -127,7 +129,7 @@ static func key(a: String) -> String:
 	return OS.get_keycode_string(k if DisplayServer.get_name() == "headless" else DisplayServer.keyboard_get_keycode_from_physical(k)).to_upper()
 const XH_COLS := [Color(0.95, 0.96, 0.97), Color(0.35, 1.0, 0.45), Color(0.3, 0.95, 1.0), Color(1.0, 0.92, 0.25), Color(1.0, 0.4, 0.9)]
 const FOE_COLS := [Color(1.0, 0.31, 0.22), Color(1.0, 0.3, 0.95), Color(1.0, 0.85, 0.1), Color(0.35, 1.0, 0.45)]
-static func apply_post(m: ShaderMaterial) -> void: m.set_shader_parameter("gam", gamma); m.set_shader_parameter("grain", 0.008 if grain else 0.0); m.set_shader_parameter("sharp", sharp)
+static func apply_post(m: ShaderMaterial) -> void: m.set_shader_parameter("gam", gamma); m.set_shader_parameter("grain", 0.008 if grain else 0.0); m.set_shader_parameter("sharp", sharp); m.set_shader_parameter("look", [0, 2, 3, 1, 4, 5][look])
 static func audio_buses() -> void:
 	if AudioServer.get_bus_index("SFX") >= 0: return
 	for n in ["Music", "SFX", "Guns"]:

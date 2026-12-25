@@ -388,7 +388,9 @@ func _p_set() -> void:
 			_slide(g, "Sichtfeld", 70, 115, 1, Settings.fov_h, "%d°", func(x): Settings.fov_h = x)
 			_slide(g, "Helligkeit", 70, 140, 1, Settings.gamma * 100, "%d %%", func(x): Settings.gamma = x / 100.0; _live())
 			_slide(g, "Schärfe", 0, 200, 10, Settings.sharp * 100, "%d %%", func(x): Settings.sharp = x / 100.0; _live())
+			_pick(g, "BILDSTIL", ["Standard", "Kino", "Kräftig", "Natürlich", "Bodycam", "Schwarzweiß"], Settings.look, func(i): Settings.look = i; _live())
 			var t := _panel(z, w); var FP := [0, 60, 90, 120, 144, 240]; _pick(t, "BILDRATE BEGRENZEN", ["Ohne", "60", "90", "120", "144", "240"], maxi(FP.find(Settings.fps_max), 0), func(i): Settings.fps_max = FP[i]; _window())
+			_check(t, "Sonnenstrahlen und Regentropfen", Settings.rays, func(x): Settings.rays = x)
 			_check(t, "Vollbild", Settings.fullscreen, func(x): Settings.fullscreen = x; _window()); _check(t, "VSync", Settings.vsync, func(x): Settings.vsync = x; _window()); _check(t, "Grafik automatisch an die Bildrate anpassen", Settings.auto_gfx, func(x): Settings.auto_gfx = x); _check(t, "Filmkorn", Settings.grain, func(x): Settings.grain = x; _live()); _check(t, "Bildrate anzeigen", Settings.show_fps, func(x): Settings.show_fps = x)
 		1:
 			var g := _panel(a, w); _slide(g, "Mausempfindlichkeit", 0.2, 6, 0.1, Settings.sens, "%.1f", func(x): Settings.sens = x); _slide(g, "Beim Zielen", 0.3, 1.6, 0.05, Settings.ads_sens, "%.2f", func(x): Settings.ads_sens = x)

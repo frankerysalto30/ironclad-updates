@@ -132,6 +132,7 @@ func _process(dt: float) -> void:
 	hp_lag = move_toward(hp_lag, p.hp, dt * 60) if p.hp < hp_lag else p.hp
 	var tl := clampf(1.0 - p.hp / (p.max_hp * 0.75), 0, 1) if p.alive else (0.0 if game.rp.on else 1.0)
 	low = lerpf(low, tl, 1.0 - exp(-dt * 6.0))
+	preload("res://scripts/weather.gd").lens(post, get_viewport().get_camera_3d(), game.world, get_process_delta_time())
 	post.set_shader_parameter("hurt", low * 0.8); post.set_shader_parameter("dead", 0.0 if p.alive or game.rp.on else 1.0)
 	blood.set_shader_parameter("amt", low); blood_r.visible = low > 0.02
 	scope_r.visible = scope_a > 0.0; scope_m.set_shader_parameter("amt", scope_a); scope_m.set_shader_parameter("sway", Vector2(p.vm.sway.y, p.vm.sway.x) * 0.2 if "sway" in p.vm and p.vm.sway is Vector2 else Vector2.ZERO)

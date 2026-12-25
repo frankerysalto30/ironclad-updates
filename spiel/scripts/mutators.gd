@@ -17,10 +17,11 @@ const LIST := [
 	["geist", "Geisterjagd", "Gegner sind fast unsichtbar, bis sie schießen oder getroffen werden."],
 	["feuer", "Sperrfeuer", "Alle paar Sekunden schlägt irgendwo Artillerie ein."],
 	["nebel", "Dichter Nebel", "Du siehst kaum 20 Meter weit."],
+	["sturm", "Unwetter", "Gewitter am Hafen, Sandsturm in der Stadt, Schneesturm im Frostlager."],
 	["pistole", "Cowboys", "Nur Pistolen, für alle."],
 	["scharf", "Scharfschützen", "Nur Scharfschützengewehre, für alle."],
 	["messer", "Messerkampf", "Dein Messer tötet sofort und gibt kurz Tempo. Du hast nur ein Magazin."]]
-const EXCL := [["pistole", "scharf", "zufall", "messer"], ["zufall", "inf"], ["kopf", "geist"], ["nurkopf", "knall"], ["nurkopf", "messer"], ["messer", "inf"]]
+const EXCL := [["pistole", "scharf", "zufall", "messer"], ["zufall", "inf"], ["kopf", "geist"], ["nurkopf", "knall"], ["nurkopf", "messer"], ["messer", "inf"], ["sturm", "nebel"]]
 
 static func info(id: String) -> Array:
 	for q in LIST: if q[0] == id: return q
@@ -61,14 +62,17 @@ var knall_t := 0.0
 var slow_end := 0
 var rush := 0.0
 var fogk := 0.0
+var storm: Node3D
 
 func setup(game: Game, ids: Array) -> void:
 	g = game
 	for k in ids: if info(k): on[k] = true
 	_fog()
+	if on.has("sturm"): storm = preload("res://scripts/weather.gd").new(); add_child(storm); storm.setup(g.world, g.map_i)
 	if on.has("mond"): PhysicsServer3D.area_set_param(g.get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, 3.2)
 func _fog() -> void: if on.has("nebel"): var e := g.world.env; e.fog_density = 0.075; e.volumetric_fog_density = 0.03; e.fog_sky_affect = 0.9
 func _exit_tree() -> void:
+	if storm: storm.stop()
 	if on.has("nebel"): g.world.env.fog_sky_affect = 0.0; g.world.set_time(g.world.is_night)
 	if on.has("mond"): PhysicsServer3D.area_set_param(g.world.get_world_3d().space, PhysicsServer3D.AREA_PARAM_GRAVITY, 9.8)
 	if slow_end: Engine.time_scale = 1.0

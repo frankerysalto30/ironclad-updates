@@ -360,7 +360,7 @@ func _think() -> void:
 	for s: Soldier in game.soldiers:
 		if s.team == team or not s.alive: continue
 		var v := s.chest() - eye(); var d := v.length()
-		if d > lerpf(48.0, 85.0, skill) or (d > 24.0 and game.mu.has("nebel")): continue
+		if d > lerpf(48.0, 85.0, skill) or (d > 24.0 and game.mu.has("nebel")) or (d > 40.0 and game.mu.has("sturm")): continue
 		if calm and (d > (17.0 if s is Player and s.crouching else 27.0) or (d > 1.8 and aim_dir.angle_to(v) > 0.8)): continue
 		var close := d < 4.5; var ang := aim_dir.angle_to(v)
 		var aware := (s == target and lost_t < 3.0) or now() - last_hurt < 0.6

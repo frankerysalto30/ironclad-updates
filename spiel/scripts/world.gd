@@ -87,9 +87,15 @@ var dark := {sky = 0.085, sun = 0.95, sun_c = Color(0.55, 0.7, 1.0), amb = 0.85,
 var halls := [Rect2(-33.5, -19, 21, 38), Rect2(18, -13, 15, 26)]     # Gebäude auf der Minikarte
 var stations: Array[Vector3] = [Vector3(1.5, 0, 28.5), Vector3(0, 0, 0), Vector3(-1.5, 0, -28.5)]
 var views := [[Vector3(4.5, 1.7, 24), Vector3(-6, 2.2, 0)], [Vector3(3.5, 1.6, -21), Vector3(-7, 2.6, 4)], [Vector3(-27, 2.0, 14), Vector3(-20, 1.8, -10)], [Vector3(10, 4.6, -30), Vector3(-6, 1.0, 4)]]
+var raining := false
+## Nässe und Regenringe auf allen Flächen im Freien
+func wet_rain(k: float) -> void:
+	raining = k > 0.0
+	for n in mats: if mats[n] is ShaderMaterial and mats[n].shader == preload("res://shaders/env.gdshader"): mats[n].set_shader_parameter("rain", k if not n in ["floor"] else 0.0)
 func _weather(night: bool) -> void:
 	if night and not rain: _make_rain()
 	if rain: rain.visible = night; rain.emitting = night
+	wet_rain(0.8 if night else 0.0)
 
 # ---------------------------------------------------------------- Geometrie
 func _st(m: String, p: Vector3) -> SurfaceTool:

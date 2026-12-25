@@ -1,5 +1,7 @@
 # Stand
 
+> **Dies ist der Zweig `update-19-unfertig`.** Er enthält das unfertige Grafik-Update und ist nicht veröffentlicht.
+
 Zuletzt geändert: 25.12.2026, Claude Opus 5.6
 
 ## Online bei den Spielern
