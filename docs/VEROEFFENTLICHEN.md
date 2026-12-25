@@ -26,6 +26,7 @@ Ein Patch enthält immer **alles seit Version 2**, nicht nur die letzte Änderun
 
 ## Grenzen
 - GitHub nimmt höchstens 100 MB pro Datei. Version 18 hat 79 MB. Neue Assets also sparsam, Texturen klein.
+- Pushes über etwa 100 MB auf einmal können abbrechen. Große Mengen neuer Assets auf mehrere Commits verteilen und einzeln pushen.
 - Jedes Update vergrößert die Historie des Repos um rund 75 MB. Ab etwa 4 GB sollte ein anderer Ablageort her, zum Beispiel GitHub Releases. `version.json` muss trotzdem hier bleiben.
 - GitHub liefert `version.json` manchmal einige Minuten lang noch in der alten Fassung aus.
 - Etwas kaputt veröffentlicht? Nicht zurücksetzen, sondern die Korrektur als nächste Version herausgeben. Spieler laden nur höhere Nummern.
