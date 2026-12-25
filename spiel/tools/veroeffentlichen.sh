@@ -26,7 +26,7 @@ grep -q "Version $n bereit" "$T/log" && ! grep -q SCRIPT "$T/log" || stop "Vorab
 [ "$3" = "--hochladen" ] || { cp "$T/p.pck" .ausgabe/patch-$n.pck; echo "Gebaut und getestet: .ausgabe/patch-$n.pck. Nichts hochgeladen."; exit 0; }
 cd "$U"; rm -f patch-*.pck; cp "$T/p.pck" patch-$n.pck
 printf '{\n  "version": %d,\n  "url": "https://raw.githubusercontent.com/frankerysalto30/ironclad-updates/main/patch-%d.pck",\n  "sha256": "%s"\n}\n' $n $n $h > version.json
-git add -A; git commit -qm "Update $n: $d"; fertig=1; git tag -f v$n; git push -q origin HEAD:main v$n; echo "Hochgeladen, prüfe den Download"
+git add -A; git commit -qm "Update $n: $d"; fertig=1; git push -q origin HEAD:main; echo "Hochgeladen, prüfe den Download"
 sleep 20; for i in 1 2 3; do (cd "$R/.ausgabe/basis"; rm -rf "$T/d2"; XDG_DATA_HOME="$T/d2" timeout -s INT 90 ./IRONCLAD-Start.x86_64 --headless --quit-after 1500 2>&1 | grep Version) | tee "$T/l2" || true; grep -q "Version $n bereit" "$T/l2" && ok=1 && break; sleep 60; done
 [ -n "$ok" ] || stop "Hochgeladen, aber der Download-Test liefert noch nicht Version $n. In ein paar Minuten wiederholen (GitHub liefert manchmal kurz die alte version.json)."
 echo "Version $n ist online und geprüft."

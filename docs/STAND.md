@@ -3,7 +3,7 @@
 Zuletzt geändert: 25.12.2026, Claude Opus 5.6
 
 ## Online bei den Spielern
-**Version 18** (25.12.2026). Quellstand: Zweig `main`, Marke `v18`.
+**Version 18** (25.12.2026). Quellstand: Commit `3f0abc2` auf `main`.
 
 ## In Arbeit
 **Update 19 (Grafik) ist unfertig und nicht veröffentlicht.** Es liegt auf dem Zweig `update-19-unfertig`. Der Auftraggeber hat die Arbeit am Spiel am 25.12.2026 pausiert. **Erst weitermachen, wenn er es sagt.**
