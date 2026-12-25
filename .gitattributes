@@ -1,0 +1,5 @@
+* -text
+*.gd diff
+*.glb binary
+*.hdr binary
+*.pck binary

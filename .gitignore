@@ -1,0 +1,6 @@
+.godot/
+.ausgabe/
+.quellen/
+*.tmp
+/spiel/tests/map[0-9]*.gd
+/spiel/tests/_map[0-9]*.tscn

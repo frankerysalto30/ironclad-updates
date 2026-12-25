@@ -1,0 +1,22 @@
+IRONCLAD: Terminal
+
+START
+1. ZIP vollständig entpacken (EXE und PCK müssen im selben Ordner liegen).
+2. IRONCLAD.exe starten. Das Programm ist nicht signiert, Windows fragt daher eventuell nach:
+   "Weitere Informationen" und dann "Trotzdem ausführen".
+
+EMPFEHLUNG (geschätzt, nicht auf echter Hardware gemessen)
+Windows 10/11 64 Bit, Grafikkarte mit Vulkan, etwa GTX 1660 oder besser für "Hoch".
+Bei weniger als 38 Bildern pro Sekunde senkt das Spiel die Grafikstufe selbst.
+
+STEUERUNG
+WASD bewegen, Umschalt sprinten, Strg/C ducken und rutschen, Leertaste springen und klettern
+Maus links schießen, rechts zielen, R nachladen, 1/2/Mausrad Waffe wechseln
+G Granate, Q Rauch, V Nahkampf, F Waffe aufnehmen, I Waffe ansehen
+3 Drohne, 4 Luftschlag, 5 Juggernaut, Tab Punktestand, Esc Pause, F11 Vollbild
+
+MITWIRKENDE
+Figuren und Bewegungen: Microsoft Rocketbox (MIT)
+Schussaufnahmen: Vincent Sevedge (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/), bearbeitet
+Texturen, Requisiten, Himmel: Poly Haven (CC0). Waffenmodelle: Flat Guns (CC0), überarbeitet
+Weitere Klänge: Kenney und OpenGameArt (CC0). Schrift: Barlow Condensed (SIL OFL). Engine: Godot 4.8 (MIT)

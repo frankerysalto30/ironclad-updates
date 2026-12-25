@@ -1,0 +1,75 @@
+# Verlauf
+
+Neueste Einträge oben. Jede KI ergänzt am Ende ihrer Sitzung einen Eintrag. Ein Update braucht die Überschrift `## Version N`, sonst bricht das Werkzeug zum Veröffentlichen ab.
+
+**Vorlage**
+```
+## Version N oder kurzer Titel (Datum, Modellname)
+- Was ist neu oder geändert, aus Sicht des Spielers
+- Technik: wichtige Dateien, neue Tests
+- Geprüft: was wirklich gelaufen ist. Ungetestet: was offen bleibt
+- Zweig, falls noch nicht auf main
+```
+
+---
+
+## Projekt für alle KI-Modelle geöffnet (25.12.2026, Claude Opus 5.6)
+- Quellprojekt, Werkzeuge und Dokumentation liegen jetzt in diesem Repo. Am Spiel selbst wurde nichts geändert.
+- Werkzeuge laufen aus jedem Ordner. Neu: `einrichten.sh`, `pruefen.sh`, `basis.sh`, `veroeffentlichen.sh`, `ausschluss.py`.
+
+## Update 19, unfertig (25.12.2026, Claude Opus 5.6)
+- Zweig `update-19-unfertig`: Unwetter, nasse Flächen, Sonnenstrahlen, Bildstile. Offene Punkte in STAND.md. Pausiert auf Wunsch des Auftraggebers.
+
+## Version 18 (25.12.2026, Claude Opus 5.6)
+- Überleben: Beutestücke, Versorgungskisten, Aufträge jede dritte Welle, zehn Verbesserungskarten, Sonderwellen ab Welle 8, neue Gegner Sanitäter und Phantom.
+- Enterhaken zieht zuverlässiger auf Dachkanten.
+- Technik: `sv_events.gd`, Test `_evt`. Geprüft: Überleben allein und zu zweit, Download von GitHub.
+
+## Version 17 (25.12.2026, Claude)
+- Soldatenakte mit Statistiken, 23 Medaillen, 26 Erfolge, Prestige ab Stufe 25, Leuchtspuren und Abschusseffekte.
+- Spezialausrüstung auf `E`: Enterhaken, Schubdüse, Stimulanz, Herzschlagsensor, Schockwelle, Lockvogel, Nachschub.
+- Technik: `record.gd`, `special.gd`, Tests `_rec`, `_kfx`, `_spec`.
+
+## Version 16 (25.12.2026, Claude)
+- 17 mischbare Spielvarianten, eigene Regeln, täglicher Einsatz, frei belegbare Tasten, Fadenkreuz und Anzeigen anpassbar.
+- Technik: `mutators.gd`, Tests `_keys`, `_daily`.
+
+## Version 15 (25.12.2026, Claude)
+- Kampagne „Operation Eisenwolf“ mit sieben Missionen, Kontrollpunkten, Schleichen, Fundstücken und Sternen.
+- Technik: `campaign.gd`, `missions.gd`, Tests `_camp`, `_cflow`.
+
+## Version 14 (25.12.2026, Claude)
+- Realistischere Funken, Einschläge und Explosionen, neutralere Waffenfarben.
+
+## Version 13 (24.12.2026, Claude)
+- Letzter Abschuss als Wiederholung, Aufträge und Waffenränge, bessere Waffenansicht. Technik: `replay.gd`, `orders.gd`.
+
+## Version 12 (24.12.2026, Claude)
+- Zwei neue Karten, Altstadt und Frostlager, mit Kartenauswahl. Bessere Beleuchtung.
+
+## Version 11 (24.12.2026, Claude)
+- Sieben neue Waffen, vier neue Modi, vier klar getrennte Schwierigkeitsstufen.
+
+## Version 10 (24.12.2026, Claude)
+- Hochwertigere Grafik: Licht, runde Waffen, Umgebung.
+
+## Version 9 (24.12.2026, Claude)
+- Großer Überlebensmodus: Gegnerarten, Kaufstationen, Abschussserien und Trupps.
+
+## Version 8 (24.12.2026, Claude)
+- Spielgefühl, Trefferwirkung, Tarnungen und Uniformen.
+
+## Version 7 (24.12.2026, Claude)
+- Schwarzes zweites Fadenkreuz aus allen Visieren entfernt. Aufsätze und drei speicherbare Klassen.
+
+## Version 6 (24.12.2026, Claude)
+- Update-Adresse fest eingebaut. Vorher startete das Spiel ohne `update.txt` still die alte Version.
+
+## Version 5 (24.12.2026, Claude)
+- Mehrspieler mit Raumcode: zusammen, gegeneinander, Überleben im Team, 1 gegen 1.
+
+## Version 4 (24.12.2026, Claude)
+- Gegner waren nach dem ersten Wiedereinstieg unverwundbar, weil ihre Trefferzonen liegen blieben. Klasseneditor im Gefecht, Sofort-Einstieg mit `F`, Sprint zum Umschalten.
+
+## Versionen 1 bis 3 (24.12.2026, Claude)
+- Erste spielbare Fassung mit 20 Waffen, Hafenkarte, drei Modi und Bots. Maus repariert (ein unsichtbares Menüelement fing die Bewegung ab). Automatische Updates über GitHub.
