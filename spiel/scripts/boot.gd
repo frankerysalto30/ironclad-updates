@@ -2,7 +2,7 @@ extends Control
 ## Startprogramm: sucht eine neuere Fassung, prüft sie und startet dann das Spiel.
 ## Darf keine anderen Spielskripte benutzen, damit Updates alles ersetzen können.
 
-const VERSION := 19
+const VERSION := 20
 const PATCH := "user://patch.pck"
 const INFO := "user://patch.json"
 const TRY := "user://patch.try"
