@@ -13,11 +13,17 @@ Neueste Einträge oben. Jede KI ergänzt am Ende ihrer Sitzung einen Eintrag. Ei
 
 ---
 
+## Version 19 (28.12.2026, Claude Opus 5.6)
+- Mehrspielerraum: Mit Mitspielern rutschten der Startknopf und die Beschreibung der Spielvariante unten aus dem Bild. Jetzt stehen links Code, Spieler und Startknopf, rechts die Regeln. Gäste sehen jetzt auch die gewählte Variante mit Beschreibung.
+- Technik: `_p_mp`, `_p_room`, `_choose` in `main.gd`, neuer Test `_raum` (prüft alle Menüelemente im Bild). `mp.sh` klickt jetzt den echten Startknopf.
+- Geprüft: 1 bis 4 Spieler, alle Modi und Varianten, Start mit zwei und vier Spielen auf einem Rechner. Ungetestet: übers Internet.
+- Das unfertige Grafik-Update ist nicht enthalten.
+
 ## Projekt für alle KI-Modelle geöffnet (25.12.2026, Claude Opus 5.6)
 - Quellprojekt, Werkzeuge und Dokumentation liegen jetzt in diesem Repo. Am Spiel selbst wurde nichts geändert.
 - Werkzeuge laufen aus jedem Ordner. Neu: `einrichten.sh`, `pruefen.sh`, `basis.sh`, `veroeffentlichen.sh`, `ausschluss.py`.
 
-## Update 19, unfertig (25.12.2026, Claude Opus 5.6)
+## Grafik-Update, unfertig (25.12.2026, Claude Opus 5.6)
 - Zweig `update-19-unfertig`: Unwetter, nasse Flächen, Sonnenstrahlen, Bildstile. Offene Punkte in STAND.md. Pausiert auf Wunsch des Auftraggebers.
 
 ## Version 18 (25.12.2026, Claude Opus 5.6)

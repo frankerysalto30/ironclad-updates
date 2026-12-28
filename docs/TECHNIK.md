@@ -81,3 +81,4 @@ Spieler haben die meisten Assets schon im Grundpaket der Version 2. Der Update-E
 - Unsichtbare Menüelemente fangen Mausbewegungen ab, `mouse_filter` auf Ignorieren stellen. Eingaben mit echten Ereignissen testen (`_mouse`, `_keys`).
 - Trefferzonen sind Ragdoll-Knochen. Nach einem Wiedereinstieg prüfen, ob sie mitwandern (`_resp`).
 - Die Karten haben unsichtbare Grenzwände, an denen Strahlen hängen bleiben.
+- Menüseiten wachsen nach unten. Nach Änderungen am Mehrspielerraum `tools/pruefen.sh raum` laufen lassen, damit nichts aus dem Bild rutscht.
