@@ -13,6 +13,11 @@ Neueste Einträge oben. Jede KI ergänzt am Ende ihrer Sitzung einen Eintrag. Ei
 
 ---
 
+## Version 20 (28.12.2026, Claude Opus 5.6)
+- Überleben mit Freunden: keine Bots mehr im eigenen Team, nur die echten Spieler. Der Gastgeber kann im Raum auf „Zwei von Anfang an“ umstellen. Trupps an der Kaufstation bleiben ein freiwilliger Kauf. Allein spielt man wie bisher mit zwei Soldaten.
+- Technik: `cfg.squad` im Raum, `_first_squad` in `game.gd`. Test: `mp.sh ID 2 mode=2 squad=0`.
+- Geprüft: beide Einstellungen mit zwei Spielen auf einem Rechner. Ungetestet: ob die Wellen zu zweit ohne Bots fair sind, die Gegnerzahl ist unverändert.
+
 ## Version 19 (28.12.2026, Claude Opus 5.6)
 - Mehrspielerraum: Mit Mitspielern rutschten der Startknopf und die Beschreibung der Spielvariante unten aus dem Bild. Jetzt stehen links Code, Spieler und Startknopf, rechts die Regeln. Gäste sehen jetzt auch die gewählte Variante mit Beschreibung.
 - Technik: `_p_mp`, `_p_room`, `_choose` in `main.gd`, neuer Test `_raum` (prüft alle Menüelemente im Bild). `mp.sh` klickt jetzt den echten Startknopf.

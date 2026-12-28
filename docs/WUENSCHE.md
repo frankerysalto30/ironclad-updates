@@ -22,6 +22,7 @@ Sinngemäß festgehalten, neueste unten. Bei Widerspruch gilt der jüngere Eintr
 | 25.12. | Fertige Teile jeweils gleich als Update hochladen und Bescheid geben, welche Version online ist. |
 | 25.12. | Arbeit am Spiel pausiert, Update 19 wartet. |
 | 25.12. | Das ganze Projekt mit Dokumentation liegt öffentlich in diesem Repo, damit verschiedene KI-Modelle abwechselnd daran arbeiten können. Jede KI hält ihren Fortschritt fest. |
+| 28.12. | Überleben mit Freunden: nur die echten Spieler im Team, keine Bots. |
 
 ## So arbeitet der Auftraggeber gern
 - Kurze, klare Nachrichten auf Deutsch: Was ist neu, was muss ich tun, welche Version steht im Menü?

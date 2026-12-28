@@ -585,7 +585,7 @@ func _p_room(v: VBoxContainer) -> void:
 	for p in net.players: v.add_child(_lbl(net.players[p] + ("   (Gastgeber)" if p == 1 else "") + ("   (du)" if p == net.me() else ""), 32, WHITE, HUD.FS))
 	var c = net.cfg; var M := MODI
 	if not net.hosting:
-		v.add_child(_lbl("GEFECHT", 22, DIM)); v.add_child(_lbl("%s, %s" % [M[c.mode], Maps.LIST[c.get("map", 0)].name], 32, WHITE, HUD.FS)); v.add_child(_lbl("%s, %s%s" % [DIFFS[c.diff], Maps.LIST[c.get("map", 0)].times[int(c.night)], "" if not c.mode in Game.DUO else (", gegeneinander" if c.versus else ", im selben Team")], 26, DIM))
+		v.add_child(_lbl("GEFECHT", 22, DIM)); v.add_child(_lbl("%s, %s" % [M[c.mode], Maps.LIST[c.get("map", 0)].name], 32, WHITE, HUD.FS)); v.add_child(_lbl("%s, %s%s" % [DIFFS[c.diff], Maps.LIST[c.get("map", 0)].times[int(c.night)], (", zwei Bots im Team" if c.get("squad", false) else ", ohne Bots im Team") if c.mode == 2 else "" if not c.mode in Game.DUO else (", gegeneinander" if c.versus else ", im selben Team")], 26, DIM))
 		for k in c.get("mu", []): var q: Array = Mut.info(k); if q: v.add_child(_lbl("Variante: " + q[1], 28, GOLD, HUD.FS)); v.add_child(_wrap(q[2], 24, 720))
 		v.add_child(_lbl("Der Gastgeber startet das Gefecht.", 26, DIM)); v.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 28, 280)); return
 	# Links Raum und Startknopf, rechts die Regeln: so bleibt beides bei jeder Spielerzahl im Bild
@@ -595,7 +595,8 @@ func _p_room(v: VBoxContainer) -> void:
 	var r := _panel(Vector2(950, 160), Vector2(860, 0))
 	_pick(r, "MODUS", M, c.mode, func(i): net.set_cfg("mode", i); _open.call_deferred("mp"))
 	if c.mode in Game.DUO: _pick(r, "TEAMS", ["Zusammen gegen Bots", "Gegeneinander mit Bots"], int(c.versus), func(i): net.set_cfg("versus", i == 1))
-	if c.mode != 3: _pick(r, "BOTS", DIFFS, c.diff, func(i): net.set_cfg("diff", i))
+	if c.mode == 2: _pick(r, "BOTS IN EUREM TEAM", ["Keine, nur ihr", "Zwei von Anfang an"], int(c.get("squad", false)), func(i): net.set_cfg("squad", i == 1))
+	if c.mode != 3: _pick(r, "GEGNER" if c.mode == 2 else "BOTS", DIFFS, c.diff, func(i): net.set_cfg("diff", i))
 	_pick(r, "KARTE", Maps.LIST.map(func(q): return q.name), c.get("map", 0), func(i): net.set_cfg("map", i); _open.call_deferred("mp"))
 	_pick(r, "TAGESZEIT", Maps.LIST[c.get("map", 0)].times, int(c.night), func(i): net.set_cfg("night", i == 1))
 	r.add_child(_lbl("SPIELVARIANTE", 22, DIM)); _choose(r, c)

@@ -3,7 +3,7 @@
 Zuletzt geändert: 28.12.2026, Claude Opus 5.6
 
 ## Online bei den Spielern
-**Version 19** (28.12.2026): Fehlerkorrektur im Mehrspielerraum. Quellstand: `main`, Commit „Update 19“.
+**Version 20** (28.12.2026): Überleben mit Freunden ohne Bots im Team. Quellstand: `main`, Commit „Update 20“.
 
 ## In Arbeit
 **Das Grafik-Update ist unfertig und nicht veröffentlicht.** Es liegt auf dem Zweig `update-19-unfertig` (der Name stammt von früher, die Nummer 19 ging an eine Fehlerkorrektur). Der Auftraggeber hat die Arbeit am Spiel am 25.12.2026 pausiert. **Erst weitermachen, wenn er es sagt.**

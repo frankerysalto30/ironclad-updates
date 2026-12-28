@@ -124,7 +124,7 @@ func start(w: World, m: int, cfg := {}, n: Node = null) -> void:
 	elif master:
 		for s in soldiers:
 			if mode != 2 or s.human: _spawn(s, true)
-		if sv: _first_squad()
+		if sv and (net == null or cfg.get("squad", false)): _first_squad()     # mit Freunden nur auf Wunsch
 	amb = AudioStreamPlayer.new(); amb.stream = Lib.snd("ambience").duplicate(); (amb.stream as AudioStreamWAV).loop_mode = AudioStreamWAV.LOOP_FORWARD; (amb.stream as AudioStreamWAV).loop_end = 16 * 44100; amb.volume_db = -14; amb.bus = "SFX"; add_child(amb); amb.play()
 	if not cp: hud.banner(MODES[mode], ["Schalte 50 Gegner aus", "Erobere und halte A, B und C", "Verdiene Geld und kaufe an den Stationen ein", "Wer zuerst 15 Abschüsse hat, gewinnt", "Jeder gegen jeden, 20 Abschüsse", "Sammle die Marken gefallener Gegner ein", "Halte den Stützpunkt, er wechselt jede Minute", "Jeder Abschuss bringt die nächste Waffe"][mode], 4.5)
 	if mu: hud.toast("SPIELVARIANTE", Mut.names(mu.keys()), "", HUD.GOLD)
