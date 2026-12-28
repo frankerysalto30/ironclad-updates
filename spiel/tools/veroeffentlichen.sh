@@ -24,9 +24,10 @@ D="$T/daten/godot/app_userdata/IRONCLAD- Terminal"; mkdir -p "$D"; cp "$T/p.pck"
 (cd .ausgabe/basis; XDG_DATA_HOME="$T/daten" timeout 60 ./IRONCLAD-Start.x86_64 --headless --quit-after 900 2>&1 | grep -E "SCRIPT|Version" | tee "$T/log") || true
 grep -q "Version $n bereit" "$T/log" && ! grep -q SCRIPT "$T/log" || stop "Vorabtest nicht bestanden, nichts hochgeladen"
 [ "$3" = "--hochladen" ] || { cp "$T/p.pck" .ausgabe/patch-$n.pck; echo "Gebaut und getestet: .ausgabe/patch-$n.pck. Nichts hochgeladen."; exit 0; }
-cd "$U"; rm -f patch-*.pck; cp "$T/p.pck" patch-$n.pck
+cd "$U"; for f in patch-*.pck; do [ "$f" = "patch-$alt.pck" ] || rm -f "$f"; done # die vorige Fassung bleibt, solange GitHub noch die alte version.json ausliefert
+cp "$T/p.pck" patch-$n.pck
 printf '{\n  "version": %d,\n  "url": "https://raw.githubusercontent.com/frankerysalto30/ironclad-updates/main/patch-%d.pck",\n  "sha256": "%s"\n}\n' $n $n $h > version.json
 git add -A; git commit -qm "Update $n: $d"; fertig=1; git push -q origin HEAD:main; echo "Hochgeladen, prüfe den Download"
-sleep 20; for i in 1 2 3; do (cd "$R/.ausgabe/basis"; rm -rf "$T/d2"; XDG_DATA_HOME="$T/d2" timeout -s INT 90 ./IRONCLAD-Start.x86_64 --headless --quit-after 1500 2>&1 | grep Version) | tee "$T/l2" || true; grep -q "Version $n bereit" "$T/l2" && ok=1 && break; sleep 60; done
+echo "GitHub liefert bis zu 5 Minuten lang die alte Fassung, der Test wartet darauf"; sleep 60; for i in 1 2 3 4 5 6 7; do (cd "$R/.ausgabe/basis"; rm -rf "$T/d2"; XDG_DATA_HOME="$T/d2" timeout -s INT 90 ./IRONCLAD-Start.x86_64 --headless --quit-after 6000 2>&1 | grep Version) | tee "$T/l2" || true; grep -q "Version $n bereit" "$T/l2" && ok=1 && break; sleep 60; done
 [ -n "$ok" ] || stop "Hochgeladen, aber der Download-Test liefert noch nicht Version $n. In ein paar Minuten wiederholen (GitHub liefert manchmal kurz die alte version.json)."
 echo "Version $n ist online und geprüft."
