@@ -550,9 +550,9 @@ func _field(txt: String, hint: String, n: int) -> LineEdit:
 
 func _p_mp() -> void:
 	var l := _lbl("MIT FREUNDEN SPIELEN", 76, WHITE, HUD.FB); l.position = Vector2(110, 60); page.add_child(l)
-	var b = _btn("‹  ZURÜCK" if not net.hosting and not net.active else "RAUM VERLASSEN", func(): var in_room = net.active or net.hosting; net_note = ""; net.leave(); Settings.save_cfg(); _open("mp" if in_room else "main"), 28, 200); page.add_child(b); b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = 1010 if net.hosting or net.active else 110; b.offset_top = -110; b.offset_bottom = -55
-	var v := _panel(Vector2(110, 160), Vector2(860, 0))
-	if net.active or net.hosting: _p_room(v)
+	var b = _btn("‹  ZURÜCK" if not net.hosting and not net.active else "RAUM VERLASSEN", func(): var in_room = net.active or net.hosting; net_note = ""; net.leave(); Settings.save_cfg(); _open("mp" if in_room else "main"), 28, 200); page.add_child(b); b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = 110; b.offset_top = -110; b.offset_bottom = -55
+	var room: bool = net.active or net.hosting; var v := _panel(Vector2(110, 160), Vector2(800 if room else 860, 0))
+	if room: _p_room(v)
 	else:
 		v.add_child(_lbl("DEIN NAME", 22, DIM)); var nm := _field(Settings.nick, "Spieler", 14); v.add_child(nm); nm.text_changed.connect(func(t): Settings.nick = Net.clean(t))
 		var s1 := Control.new(); s1.custom_minimum_size.y = 14; v.add_child(s1)
@@ -563,7 +563,9 @@ func _p_mp() -> void:
 		var go := func(): net_note = ""; Settings.save_cfg(); net.join(last_code)
 		h.add_child(_btn("BEITRETEN", go, 32, 240)); cd.text_submitted.connect(func(_t): go.call())
 	var note = net.status if net.status else net_note
-	if note: var st := _lbl(note, 27, GOLD, HUD.FS); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; st.custom_minimum_size.x = 780; v.add_child(st)
+	if note: var st := _lbl(note, 27, GOLD, HUD.FS); st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; st.custom_minimum_size.x = 720; v.add_child(st)
+	if room and net.players.size() > 1: return
+	if room and net.hosting: v.add_child(_wrap("Schick den Code an deine Freunde, bis zu vier können mitspielen. Fragt Windows nach der Firewall, erlaubt den Zugriff auf beiden PCs.", 24, 720)); return
 	var t := _panel(Vector2(1010, 180), Vector2(760, 0)); t.add_child(_lbl("SO GEHT ES", 30, GOLD, HUD.FB))
 	var x := _lbl("Einer eröffnet den Raum und schickt den Code an seine Freunde. Die geben ihn hier ein. Bis zu vier Spieler, beim Duell zwei.\n\nFragt Windows nach der Firewall, erlaubt den Zugriff auf beiden PCs.\n\nIhr spielt direkt miteinander, ohne Spielserver. Damit sich die PCs finden, gehen eure Internetadressen verschlüsselt über den öffentlichen Dienst ntfy.sh, und ein Server von Cloudflare oder Google nennt dem Spiel eure Adresse.\n\nIm selben Heimnetz geht statt des Codes auch die IP-Adresse des Gastgebers.", 25, DIM); x.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; x.custom_minimum_size.x = 700; t.add_child(x)
 var last_code := ""
@@ -573,7 +575,8 @@ func _choose(v: VBoxContainer, c: Dictionary) -> void:
 	for k in Mut.LIST.size(): if a.has(Mut.LIST[k][0]): i = k
 	var n := Mut.LIST.size(); var go := func(k: int): net.set_cfg("mu", [Mut.LIST[k][0]] if k >= 0 and k < n else []); _open.call_deferred("mp")
 	h.add_child(_btn("‹", func(): go.call(i - 1 if i > -1 else n - 1), 28, 60)); var l := _lbl("Variante: " + (Mut.LIST[i][1] if i >= 0 else "keine"), 27, GOLD if i >= 0 else WHITE, HUD.FS); l.custom_minimum_size.x = 380; l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER; h.add_child(l); h.add_child(_btn("›", func(): go.call(i + 1 if i < n - 1 else -1), 28, 60))
-	if i >= 0: v.add_child(_lbl(Mut.LIST[i][2], 22, DIM))
+	var d := _wrap(Mut.LIST[i][2] if i >= 0 else "Verändert die Regeln für alle. Mit den Pfeilen wählst du eine aus.", 24, 780); d.custom_minimum_size.y = 62; v.add_child(d)
+func _wrap(s: String, size: int, w: float) -> Label: var l := _lbl(s, size, DIM); l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; l.custom_minimum_size.x = w; return l
 
 func _p_room(v: VBoxContainer) -> void:
 	if net.hosting and net.code:
@@ -582,17 +585,20 @@ func _p_room(v: VBoxContainer) -> void:
 	for p in net.players: v.add_child(_lbl(net.players[p] + ("   (Gastgeber)" if p == 1 else "") + ("   (du)" if p == net.me() else ""), 32, WHITE, HUD.FS))
 	var c = net.cfg; var M := MODI
 	if not net.hosting:
-		v.add_child(_lbl("GEFECHT", 22, DIM)); v.add_child(_lbl("%s, %s, %s, %s%s" % [M[c.mode], Maps.LIST[c.get("map", 0)].name, DIFFS[c.diff], Maps.LIST[c.get("map", 0)].times[int(c.night)], "" if not c.mode in Game.DUO else (", gegeneinander" if c.versus else ", im selben Team")], 28)); v.add_child(_lbl("Der Gastgeber startet das Gefecht.", 26, DIM)); v.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 28, 280)); return
-	_pick(v, "MODUS", M, c.mode, func(i): net.set_cfg("mode", i); _open.call_deferred("mp"))
-	if c.mode in Game.DUO: _pick(v, "TEAMS", ["Zusammen gegen Bots", "Gegeneinander mit Bots"], int(c.versus), func(i): net.set_cfg("versus", i == 1))
-	if c.mode != 3: _pick(v, "BOTS", DIFFS, c.diff, func(i): net.set_cfg("diff", i))
-	_pick(v, "KARTE", Maps.LIST.map(func(q): return q.name), c.get("map", 0), func(i): net.set_cfg("map", i); _open.call_deferred("mp"))
-	_pick(v, "TAGESZEIT", Maps.LIST[c.get("map", 0)].times, int(c.night), func(i): net.set_cfg("night", i == 1))
-	_choose(v, c)
-	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 10); v.add_child(h2)
-	var ok: bool = net.active and net.players.size() >= 2 and (c.mode != 3 or net.players.size() == 2)
-	var sb := _btn("GEFECHT STARTEN", net.launch, 40, 420); sb.disabled = not ok; sb.modulate.a = 1.0 if ok else 0.4; h2.add_child(sb); h2.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 28, 260))
-	if c.mode == 3 and net.players.size() > 2: v.add_child(_lbl("1 gegen 1 geht nur zu zweit.", 25, DIM))
+		v.add_child(_lbl("GEFECHT", 22, DIM)); v.add_child(_lbl("%s, %s" % [M[c.mode], Maps.LIST[c.get("map", 0)].name], 32, WHITE, HUD.FS)); v.add_child(_lbl("%s, %s%s" % [DIFFS[c.diff], Maps.LIST[c.get("map", 0)].times[int(c.night)], "" if not c.mode in Game.DUO else (", gegeneinander" if c.versus else ", im selben Team")], 26, DIM))
+		for k in c.get("mu", []): var q: Array = Mut.info(k); if q: v.add_child(_lbl("Variante: " + q[1], 28, GOLD, HUD.FS)); v.add_child(_wrap(q[2], 24, 720))
+		v.add_child(_lbl("Der Gastgeber startet das Gefecht.", 26, DIM)); v.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 28, 280)); return
+	# Links Raum und Startknopf, rechts die Regeln: so bleibt beides bei jeder Spielerzahl im Bild
+	var h2 := HBoxContainer.new(); h2.add_theme_constant_override("separation", 10); var ok: bool = net.active and net.players.size() >= 2 and (c.mode != 3 or net.players.size() == 2)
+	var sb := _btn("GEFECHT STARTEN", net.launch, 40, 420); sb.disabled = not ok; sb.modulate.a = 1.0 if ok else 0.4; h2.add_child(sb); h2.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 28, 260)); v.add_child(h2)
+	if c.mode == 3 and net.players.size() > 2: v.add_child(_lbl("1 gegen 1 geht nur zu zweit.", 25, GOLD))
+	var r := _panel(Vector2(950, 160), Vector2(860, 0))
+	_pick(r, "MODUS", M, c.mode, func(i): net.set_cfg("mode", i); _open.call_deferred("mp"))
+	if c.mode in Game.DUO: _pick(r, "TEAMS", ["Zusammen gegen Bots", "Gegeneinander mit Bots"], int(c.versus), func(i): net.set_cfg("versus", i == 1))
+	if c.mode != 3: _pick(r, "BOTS", DIFFS, c.diff, func(i): net.set_cfg("diff", i))
+	_pick(r, "KARTE", Maps.LIST.map(func(q): return q.name), c.get("map", 0), func(i): net.set_cfg("map", i); _open.call_deferred("mp"))
+	_pick(r, "TAGESZEIT", Maps.LIST[c.get("map", 0)].times, int(c.night), func(i): net.set_cfg("night", i == 1))
+	r.add_child(_lbl("SPIELVARIANTE", 22, DIM)); _choose(r, c)
 
 # ---------------------------------------------------------------- Kaufstation
 var shop_tab := 0

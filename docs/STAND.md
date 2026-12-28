@@ -1,12 +1,12 @@
 # Stand
 
-Zuletzt geändert: 25.12.2026, Claude Opus 5.6
+Zuletzt geändert: 28.12.2026, Claude Opus 5.6
 
 ## Online bei den Spielern
-**Version 18** (25.12.2026). Quellstand: Commit `3f0abc2` auf `main`.
+**Version 19** (28.12.2026): Fehlerkorrektur im Mehrspielerraum. Quellstand: `main`, Commit „Update 19“.
 
 ## In Arbeit
-**Update 19 (Grafik) ist unfertig und nicht veröffentlicht.** Es liegt auf dem Zweig `update-19-unfertig`. Der Auftraggeber hat die Arbeit am Spiel am 25.12.2026 pausiert. **Erst weitermachen, wenn er es sagt.**
+**Das Grafik-Update ist unfertig und nicht veröffentlicht.** Es liegt auf dem Zweig `update-19-unfertig` (der Name stammt von früher, die Nummer 19 ging an eine Fehlerkorrektur). Der Auftraggeber hat die Arbeit am Spiel am 25.12.2026 pausiert. **Erst weitermachen, wenn er es sagt.**
 
 Schon eingebaut:
 - Spielvariante „Unwetter“ (`scripts/weather.gd`): Gewitter mit Blitzen am Hafen, Sandsturm in der Altstadt, Schneesturm im Frostlager. Auch als Sonderwelle im Überleben.
@@ -20,7 +20,7 @@ Noch zu tun:
 - [ ] Regenringe, Sonnenstrahlen, alle Bildstile und die neuen Einstellungen im Menü ansehen. Die Bildstile sind noch nie gerendert worden.
 - [ ] Bilder dazu: `tools/wx.sh 960x540 map=0 mu=sturm tag=a`, mit `look=0-1-2-3-4-5` alle Bildstile, vorher `export TO=170`.
 - [ ] `tools/pruefen.sh`, Mehrspieler und Überleben mit Unwetter, danach Bildrate prüfen lassen.
-- [ ] Danach nach `main` übernehmen und als Version 19 veröffentlichen.
+- [ ] Danach nach `main` übernehmen und als nächste freie Version veröffentlichen.
 
 ## Ideen für danach
 - Figuren im Nahbereich weiter verbessern (Stoff, Haut, Gesichter)

@@ -19,7 +19,10 @@ func _ready():
 		while m.net.status != "Warte auf Mitspieler": await w(1)
 		var o := FileAccess.open(f, FileAccess.WRITE); o.store_string(m.net.code); o.close(); say("Code " + m.net.code)
 		while m.net.players.size() < N: await w(1)
-		say("Spieler " + str(m.net.players.values())); m.net.set_cfg("mode", mode); m.net.set_cfg("mu", Array(a("mu", "").split("-")) if a("mu", "") else []); m.net.set_cfg("map", int(a("map", "0"))); m.net.set_cfg("versus", vs); m.net.set_cfg("diff", 0); await sec(0.5); m.net.launch()
+		say("Spieler " + str(m.net.players.values())); m.net.set_cfg("mode", mode); m.net.set_cfg("mu", Array(a("mu", "").split("-")) if a("mu", "") else []); m.net.set_cfg("map", int(a("map", "0"))); m.net.set_cfg("versus", vs); m.net.set_cfg("diff", 0); await sec(0.5)
+		var sb: Button; for q in m.page.find_children("*", "Button", true, false): if q.text == "GEFECHT STARTEN": sb = q
+		var at := sb.get_global_rect().get_center(); say("Startknopf im Bild %s, frei %s" % [get_viewport().get_visible_rect().encloses(sb.get_global_rect()), not sb.disabled])
+		for dn in [true, false]: var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_LEFT; e.pressed = dn; e.position = get_viewport().get_screen_transform() * at; e.global_position = e.position; Input.parse_input_event(e); await sec(0.1)
 	else:
 		while not FileAccess.file_exists(f): await w(5)
 		await sec(0.3); m.net.join(a("ip", FileAccess.get_file_as_string(f)))
