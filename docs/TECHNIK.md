@@ -82,3 +82,8 @@ Spieler haben die meisten Assets schon im Grundpaket der Version 2. Der Update-E
 - Trefferzonen sind Ragdoll-Knochen. Nach einem Wiedereinstieg prüfen, ob sie mitwandern (`_resp`).
 - Die Karten haben unsichtbare Grenzwände, an denen Strahlen hängen bleiben.
 - Menüseiten wachsen nach unten. Nach Änderungen am Mehrspielerraum `tools/pruefen.sh raum` laufen lassen, damit nichts aus dem Bild rutscht.
+
+## Überleben und Oberfläche (29.12.)
+- `Survival.state()` überträgt Wellenstärke, Abschussserie, Zeitfenster, Teamprämie, Sonderwelle und Bereitschaft im Feld 9 von `Game.sync_data()`. Nur der Gastgeber berechnet Prämien, Käufe und Rückkehr. Die Vorschau darf den Zufallsgenerator nicht verändern.
+- `tools/pruefen.sh einsatz` prüft den Menüeinstieg, 60 Wellenpläne, Serienprämie und Ablauf. Mit Bildschirm erzeugt `godot --resolution 1280x720 res://tests/_einsatz.tscn -- pic=1` Bilder der Oberfläche ohne 3D-Hintergrund.
+- `tools/mp.sh rettung 2 mode=2 squad=0 rettung=1` mit fakenet wie oben. Beide Protokolle müssen „Teammunition true“ und „OK Rettung“ mit Restgeld 800 zeigen.

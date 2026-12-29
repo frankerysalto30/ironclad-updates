@@ -1,9 +1,12 @@
 # Stand
 
-Zuletzt geändert: 28.12.2026, Claude Opus 5.6
+Zuletzt geändert: 29.12.2026, Codex
 
 ## Online bei den Spielern
-**Version 20** (28.12.2026): Überleben mit Freunden ohne Bots im Team. Quellstand: `main`, Commit „Update 20“.
+**Version 20** (28.12.2026): Überleben mit Freunden ohne Bots im Team. Quellstand der veröffentlichten Fassung ist Commit `8a401be` („Update 20“).
+
+## Neuer Quellstand, noch nicht veröffentlicht
+Überleben und Oberfläche (29.12., Code `8f50591`). Teamprämien, Wellenvorschau, Rückkehr an der Station, Teammunition, letzte Gegner auf dem Radar, überarbeitete Menüs und Anzeigen. Vor der Veröffentlichung den Spielablauf auf Windows zu zweit bewerten, insbesondere die Preise und die Höhe der Prämie. Für die Spielfassung das normale Veröffentlichungswerkzeug verwenden. Alle Netzteilnehmer brauchen denselben Stand.
 
 ## In Arbeit
 **Das Grafik-Update ist unfertig und nicht veröffentlicht.** Es liegt auf dem Zweig `update-19-unfertig` (der Name stammt von früher, die Nummer 19 ging an eine Fehlerkorrektur). Der Auftraggeber hat die Arbeit am Spiel am 25.12.2026 pausiert. **Erst weitermachen, wenn er es sagt.**

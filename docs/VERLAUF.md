@@ -13,6 +13,13 @@ Neueste Einträge oben. Jede KI ergänzt am Ende ihrer Sitzung einen Eintrag. Ei
 
 ---
 
+## Überleben und Oberfläche (29.12.2026, Codex)
+- Drei Spielerabschüsse mit höchstens fünf Sekunden Abstand bringen allen 100 $ pro Dreiergruppe. Wellen haben feste Vorhuten und eine Vorschau. Die letzten zwei Gegner blinken auf der Minikarte auf.
+- In der laufenden Welle kostet die Rückkehr eines gefallenen Mitspielers 1.800 $. Ohne Kauf bleibt der Wiedereinstieg zur nächsten Welle kostenlos. Für 500 $ kann man die Munition aller lebenden Spieler auffüllen.
+- Schnellzugriff im Hauptmenü, klarer Tastaturfokus, überarbeitete Anzeigen für Leben und Munition, Zeit und nächste Gegner im Shop, Schnellkauf und Preisinfos.
+- Technik in survival.gd, sv_events.gd, game.gd, main.gd und hud.gd. Neue Tests in einsatz.gd und mp.gd. Code zuerst auf `ueberleben-einsatzzentrale`. Keine Änderung am Wetterzweig oder an den ausgelieferten Dateien.
+- Geprüft mit Godot 4.8 unter Linux. Alle 14 Prüfszenen bestanden. Zwei lokale Instanzen bestätigten Teammunition, Serienprämie, Rettung und Restgeld. Menüs und HUD separat gerendert. Windows, Internet, Klang, tatsächliche Spielbalance und Bildrate auf Hardware ungetestet.
+
 ## Version 20 (28.12.2026, Claude Opus 5.6)
 - Überleben mit Freunden: keine Bots mehr im eigenen Team, nur die echten Spieler. Der Gastgeber kann im Raum auf „Zwei von Anfang an“ umstellen. Trupps an der Kaufstation bleiben ein freiwilliger Kauf. Allein spielt man wie bisher mit zwei Soldaten.
 - Technik: `cfg.squad` im Raum, `_first_squad` in `game.gd`. Test: `mp.sh ID 2 mode=2 squad=0`.
