@@ -46,6 +46,38 @@ func _ready():
 	# 1) Position gegenüber der anderen Seite vergleichbar ausgeben
 	var other: Bot = null
 	for s in g.soldiers: if s.human and s != p: other = s
+	if mode == 2 and a("rettung", "0") == "1":
+		if g.master:
+			for h in g.humans(): h.money = 3000
+		else:
+			p.global_position = g.sv.stations[0] + Vector3(1.5, 0.1, 0)
+		p.gun().res = 0
+		await sec(1.0)
+		if not g.master: g.sv.buy("team_ammo")
+		await sec(1.0)
+		var supplied: bool = p.gun().res > 0
+		say("Teammunition " + str(supplied))
+		g.sv.want_ready()
+		for i in 100:
+			if g.wave_left > 0: break
+			await sec(0.1)
+		if g.master:
+			for i in 3: g.sv.chain_kill()
+			p.spawn_t = -9
+			p.hurt(9999, null, "chest", Vector3.UP, "Test", p.chest())
+		else:
+			for i in 40:
+				if g.sv.fallen() and p.money == 2600: break
+				await sec(0.1)
+			say("Kauf %s Geld %d, Serie %d" % [g.sv.rescue_key(), p.money, g.sv.chain])
+			g.sv.buy(g.sv.rescue_key())
+		await sec(2.0)
+		var paid: int = other.money if g.master else p.money
+		var success: bool = supplied and g.wave == 1 and g.wave_left > 0 and g.sv.dividend == 100 and paid == 800 and p.alive and other.alive
+		say(("OK" if success else "FEHLER") + " Rettung, Restgeld %d, beide am Leben %s" % [paid, p.alive and other.alive])
+		await sec(1.0)
+		get_tree().quit(0 if success else 1)
+		return
 	p.auto_drive["fwd"] = true; await sec(1.0); p.auto_drive["fwd"] = false; await sec(0.6)
 	say("ich %s, anderer %s Waffe %s" % [p.global_position.snappedf(0.1), other.global_position.snappedf(0.1), other.wid_now()])
 	if mode == 2:

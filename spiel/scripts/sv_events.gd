@@ -32,7 +32,7 @@ func pay(n: int) -> void: for h in g.humans(): h.money += n
 # ---------------------------------------------------------------- Gastgeber
 func wave_start(n: int) -> void:
 	if not g.master: return
-	if n >= 8 and n % 5 == 3: tell("welle", 0, Vector3.ZERO, WAVES.keys().pick_random())
+	if n >= 8 and n % 5 == 3: tell("welle", 0, Vector3.ZERO, sv.next_event if sv.next_event else WAVES.keys().pick_random())
 	crate_t = randf_range(12.0, 25.0) if n >= 2 and n % 2 == 0 else -1.0
 	if n >= 3 and n % 3 == 0: _job(n)
 func _job(n: int) -> void:
@@ -58,6 +58,8 @@ func died(v: Soldier, k: Soldier) -> void:
 # ---------------------------------------------------------------- Auf allen PCs
 func go(what: String, id := 0, at := Vector3.ZERO, s := "") -> void:
 	match what:
+		"team_ammo":
+			if g.player.alive: _boon("muni"); sv.changed.emit()
 		"beute": if LOOT.has(s): things[id] = {n = _loot(at, s), k = s, t = 28.0}
 		"kiste": things[id] = {n = _crate(at), k = "kiste", t = 60.0, y = at.y}; g.hud.banner("VERSORGUNGSKISTE", "Folge dem Rauch, sie bleibt nur eine Minute", 2.6); Lib.play2d(g, "jet", -14, 0.7)
 		"weg": if things.has(id): things[id].n.queue_free(); things.erase(id)
@@ -151,7 +153,7 @@ func _process(dt: float) -> void:
 		if job and job.t <= 0.0 and g.master: tell("fertig", 0)
 
 func draw(h: HUD, S: Vector2) -> void:
-	var c := h.c; var p := g.player; var y := 372.0
+	var c := h.c; var p := g.player; var y := 422.0 if sv.chain_time > 0 and g.wave_left > 0 else 372.0
 	for q in [["SOFORTTOD", insta, Color(1.0, 0.4, 0.3)], ["DOPPELTES GELD", money2, Color(0.55, 1.0, 0.65)]]:
 		if q[1] > 0.0: h.skew(Rect2(40, y, 286, 32), Color(0.02, 0.03, 0.04, 0.55), 5); h.T(HUD.FB, "%s   %d" % [q[0], ceili(q[1])], Vector2(56, y + 25), 24, q[2]); y += 38
 	if special: h.T(HUD.FB, WAVES[special].to_upper(), Vector2(56, y + 24), 22, HUD.RED); y += 34

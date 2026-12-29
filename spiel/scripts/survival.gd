@@ -26,7 +26,9 @@ const GEAR := [
 	["hp", "Zähigkeit", "150 statt 100 Leben, bis zum Ende", 2500],
 	["fast", "Flinke Hände", "Ein Drittel schneller nachladen, bis zum Ende", 1500],
 	["speed", "Leichtfuß", "12 % schneller laufen, bis zum Ende", 1500]]
+const TEAM_AMMO := 500
 const HELP := [
+	["team_ammo", "Teammunition", "Füllt beide Waffen aller lebenden Spieler auf", TEAM_AMMO],
 	["ks0", "Drohne", "Zeigt 30 Sekunden lang alle Gegner, Taste 3", 500],
 	["ks1", "Luftschlag", "Bombenteppich auf dein Ziel, Taste 4", 2000],
 	["ks2", "Juggernaut", "30 Sekunden schwere Panzerung, Taste 5", 3500],
@@ -37,6 +39,14 @@ const HELP := [
 const UPGRADE := 1500
 const AMMO := 300
 const MAX_LVL := 4
+
+const CHAIN_TIME := 5.0
+const RESCUE := 1800
+var chain := 0
+var chain_time := 0.0
+var wave_total := 0
+var dividend := 0
+var next_event := ""
 
 const Events := preload("res://scripts/sv_events.gd")
 var ev: Events
@@ -80,8 +90,55 @@ func near_station() -> bool:
 	return g.player.alive and stations.any(func(p): return p.distance_to(g.player.global_position) < 2.6)
 
 # ---------------------------------------------------------------- Wellen
+# Die Vorschau würfelt keine Gegner aus. Auch der Gast sieht den Plan des Gastgebers.
+func boss_count(n: int) -> int:
+	return mini(n / 5, 4) if n % 5 == 0 else 0
+
+func count_for(n: int) -> int:
+	return mini(5 + n * 2, 44) + boss_count(n)
+
+func outlook() -> String:
+	var n := g.wave + 1
+	var hint := title(n)
+	if next_event: hint = Events.WAVES[next_event]
+	if hint.is_empty(): hint = "Infanterie"
+	return "%02d   /   %d Gegner   /   %s" % [n, count_for(n), hint]
+
+func briefing() -> String:
+	if g.wave_left > 0:
+		return "WELLE %02d    /    %d ÜBRIG" % [g.wave, g.wave_left]
+	return "IN %02d s    /    WELLE %s" % [ceili(g.wave_t), outlook()]
+
+func state() -> Array:
+	return [wave_total, chain, chain_time, dividend, next_event, ready_.keys()]
+
+func apply_state(data: Array) -> void:
+	wave_total = data[0]
+	chain = data[1]
+	chain_time = data[2]
+	dividend = data[3]
+	next_event = data[4]
+	ready_.clear()
+	for id in data[5]: ready_[id] = true
+
+func chain_kill() -> void:
+	chain += 1
+	chain_time = CHAIN_TIME
+	if chain % 3 == 0:
+		dividend += 100
+		ev.pay(100)
+
+func fallen() -> Soldier:
+	for h in g.humans():
+		if not h.alive: return h
+	return null
+
+func rescue_key() -> String:
+	var h := fallen()
+	return "rescue:%d" % h.nid if h else ""
+
 func compose(n: int) -> Array:
-	var c := mini(5 + n * 2, 44); var r := []; var w := [maxi(1, 9 - n), 0 if n < 2 else 4 + n / 3, 0 if n < 3 else 2, 0 if n < 4 else 1 + n / 8, 0 if n < 5 else 1 + n / 10, 0 if n < 7 else n / 3, 0, 0, 0, 0 if n < 9 else 1 + n / 8, 0 if n < 6 else 1 + n / 12]
+	var c := count_for(n) - boss_count(n); var r := []; var w := [maxi(1, 9 - n), 0 if n < 2 else 4 + n / 3, 0 if n < 3 else 2, 0 if n < 4 else 1 + n / 8, 0 if n < 5 else 1 + n / 10, 0 if n < 7 else n / 3, 0, 0, 0, 0 if n < 9 else 1 + n / 8, 0 if n < 6 else 1 + n / 12]
 	if n % 5 == 4: w[SPRENGER] = 8 + n / 2        # Sprengstoffwelle
 	elif n > 5 and n % 5 == 2: w[PANZER] = 6 + n / 3     # gepanzerte Welle
 	var sum := 0
@@ -90,23 +147,33 @@ func compose(n: int) -> Array:
 		var k := randi() % sum; var j := 0
 		while k >= w[j]: k -= w[j]; j += 1
 		r.append(j)
-	if n % 5 == 0:
-		for i in mini(n / 5, 4): r.insert(mini(3 + i * 5, r.size()), JUGG)
+	for i in boss_count(n): r.insert(mini(3 + i * 5, r.size()), JUGG)
+	# Feste Vorhut vor dem zufälligen Rest. Ab Welle 6 kämpfen Sanitäter mit Eskorte.
+	if n % 5 == 4: r[0] = SPRENGER; r[2] = SPRENGER
+	elif n >= 7 and n % 5 == 2: r[0] = PANZER; r[1] = SANI
+	elif n == 2: r[0] = STURM
+	elif n == 3: r[0] = BRECHER
+	elif n == 6: r[0] = STURM; r[1] = SANI
+	if n == 9: r[1] = PHANTOM
 	return r
 func title(n: int) -> String:
 	if n % 5 == 0: return "Juggernaut im Anmarsch"
 	if n == 4 or n % 5 == 4: return "Sprengstoffträger, haltet Abstand"
-	if n > 5 and n % 5 == 2: return "Gepanzerte Truppen"
+	if n > 5 and n % 5 == 2: return "Panzertrupp mit Sanitäter"
 	return {2: "Neu: Sturmsoldaten", 3: "Neu: Brecher mit Schrotflinten", 6: "Neu: Sanitäter heilen ihre Kameraden", 9: "Neu: Phantome, fast unsichtbar"}.get(n, "")
 
 func tick(dt: float) -> void:
-	if g.wave_left > 0: return
+	if g.wave_left > 0:
+		chain_time = maxf(0.0, chain_time - dt)
+		if chain_time == 0.0: chain = 0
+		return
 	g.wave_t = maxf(0.0, g.wave_t - dt)
 	if not g.master: return
 	var h := g.humans(); ready_n = h.filter(func(s): return ready_.has(s.nid)).size()
 	if ready_n >= h.size() and g.wave_t > 3.0: g.wave_t = 3.0
 	if g.wave_t <= 0.0:
-		g.wave += 1; queue = compose(g.wave); g.wave_left = queue.size(); g.to_spawn = queue.size(); ready_ = {}; ready_n = 0; sp_t = 0.0; g._wave_start(); ev.wave_start(g.wave)
+		dividend = 0; chain = 0; chain_time = 0.0
+		g.wave += 1; queue = compose(g.wave); wave_total = queue.size(); g.wave_left = queue.size(); g.to_spawn = queue.size(); ready_ = {}; ready_n = 0; sp_t = 0.0; g._wave_start(); ev.wave_start(g.wave)
 
 func spawn_next(dt: float) -> void:
 	if queue.is_empty(): return
@@ -123,7 +190,12 @@ func spawn_next(dt: float) -> void:
 
 ## Letzter Gegner gefallen: Prämie, Gefallene zurückholen, Einkaufszeit.
 func cleared() -> void:
+	var n := g.wave + 1
 	g.wave_t = pause_len; ready_ = {}; ev.cleared(g.wave)
+	next_event = ""
+	if n >= 8 and n % 5 == 3:
+		var eligible := Events.WAVES.keys().filter(func(k): return not g.mu.has(k))
+		if eligible: next_event = eligible.pick_random()
 	for s in g.humans():
 		s.money += 300 + 100 * g.wave; s.score += 250 * g.wave
 		if not s.alive: g._spawn(s)
@@ -136,7 +208,9 @@ func on_died(v: Soldier, k: Soldier, head: bool) -> void:
 			v.boomed = true; g.get_tree().create_timer(0.12).timeout.connect(_burst.bind(v.global_position, k if k and k != v else v))
 		if k and k != v:
 			var p: int = KINDS[maxi(v.kind, 0)].pay * (2 if ev.money2 > 0.0 else 1)
-			if k.human: k.money += p + (50 if head else 0)
+			if k.human:
+				k.money += p + (50 if head else 0)
+				chain_kill()
 			else: for s in g.humans(): s.money += int(p * 0.3)
 func _burst(p: Vector3, from: Soldier) -> void:
 	if is_instance_valid(from) and not g.over: g.explode(p + Vector3.UP * 0.6, 5.5, 150, from, "Sprengladung", 1.1)
@@ -151,6 +225,7 @@ static func gun_price(id: String) -> int:
 	var w: Dictionary = Weapons.LIST[id]
 	return {"Pistole": 400, "Maschinenpistole": 1200, "Schrotflinte": 1500, "Sturmgewehr": 1800, "Kampfgewehr": 2200, "Scharfschützengewehr": 2500, "Leichtes MG": 2600, "Präzisionsgewehr": 2200, "Granatwerfer": 3200}[w.cls] + (1000 if w.dmg > 100 else 0)
 func price(key: String) -> int:
+	if key.begins_with("rescue:"): return RESCUE
 	if key == "ammo": return AMMO
 	if key == "up": return UPGRADE * (int(g.player.gun().get("lvl", 0)) + 1)
 	if key.begins_with("gun:"): return gun_price(key.substr(4))
@@ -159,6 +234,8 @@ func price(key: String) -> int:
 ## Leer, wenn der Kauf sinnvoll ist, sonst der Grund dagegen.
 func deny(key: String) -> String:
 	var p := g.player
+	if key == "team_ammo" and g.humans().filter(func(h): return h.alive).size() < 2: return "NUR IM TEAM"
+	if key.begins_with("rescue:"): return "" if key == rescue_key() and g.wave_left > 0 else "NICHT VERFÜGBAR"
 	match key:
 		"ammo": return "" if p.guns.any(func(q): var w := Weapons.eff(q.id, q.att); return q.res < w.res or q.mag < w.mag) else "VOLL"
 		"up": return "" if p.gun().get("lvl", 0) < MAX_LVL else "HÖCHSTSTUFE"
@@ -177,6 +254,11 @@ func buy(key: String) -> void:
 ## Läuft beim Gastgeber
 func sell(s: Soldier, key: String, c: int) -> void:
 	if s == null or c <= 0 or s.money < c or g.over: return
+	if key.begins_with("rescue:") or key == "team_ammo":
+		if not s.alive or c != price(key) or deny(key) != "": return
+		if not stations.any(func(at): return at.distance_to(s.global_position) < 3.5): return
+		if key == "team_ammo": ev.tell("team_ammo")
+		else: g._spawn(fallen())
 	if key in ["squad", "elite"] and not hire(ELITE if key == "elite" else TRUPP, s): return
 	s.money -= c
 	if s == g.player: got(key)
@@ -209,6 +291,7 @@ func _refresh_gun(p: Player) -> void:
 
 func want_ready() -> void:
 	if g.wave_left > 0 or g.over or g.wave_t <= 3.0: return
+	if ready_.has(g.player.nid): return
 	if g.master: ready_[g.player.nid] = true
 	else: g.net.sv_ready.rpc_id(1)
 	g.hud.note("BEREIT")

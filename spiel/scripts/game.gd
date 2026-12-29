@@ -441,7 +441,7 @@ func _end_team(t: int) -> void:
 func sync_data() -> Array:
 	var sc := []
 	for s in soldiers: sc.append([s.nid, s.score, s.kills, s.deaths, s.money])
-	return [teams, time_left, wave, wave_left, wave_t, flags.map(func(f): return [f.own, f.prog]), sc, sv.ready_n if sv else 0, mx.sync()]
+	return [teams, time_left, wave, wave_left, wave_t, flags.map(func(f): return [f.own, f.prog]), sc, sv.ready_n if sv else 0, mx.sync(), sv.state() if sv else []]
 func apply_sync(d: Array) -> void:
 	mx.apply(d[8]); teams = d[0]; time_left = d[1]; wave_left = d[3]; wave_t = d[4]
 	if d[2] != wave: wave = d[2]; _wave_start()
@@ -452,7 +452,9 @@ func apply_sync(d: Array) -> void:
 	for q in d[6]:
 		var s: Soldier = by_id.get(q[0])
 		if s: s.score = q[1]; s.kills = q[2]; s.deaths = q[3]; s.money = q[4]
-	if sv: sv.ready_n = d[7]
+	if sv:
+		sv.ready_n = d[7]
+		if d.size() > 9: sv.apply_state(d[9])
 func peer_gone(id: int) -> void:
 	for s in soldiers.duplicate():
 		if s.peer == id:

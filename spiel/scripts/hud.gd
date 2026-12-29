@@ -7,7 +7,9 @@ const FS := preload("res://assets/font/BarlowCondensed-SemiBold.ttf")
 const FB := preload("res://assets/font/BarlowCondensed-Bold.ttf")
 const BLUE := Color(0.42, 0.78, 1.0)
 static var RED := Color(1.0, 0.31, 0.22)
-const GOLD := Color(1.0, 0.76, 0.32)
+const GOLD := Color("#ffc260")
+const ICE := Color("#62e3da")
+const INK := Color("#07121ec9")
 const WHITE := Color(0.95, 0.96, 0.97)
 const DIM := Color(0.78, 0.82, 0.86, 0.75)
 
@@ -229,6 +231,8 @@ func _aimed(p: Player) -> bool:
 func _ammo(p: Player, S: Vector2) -> void:
 	var w := p.wd(); var g := p.gun(); var x := S.x - 60; var y := S.y - 62
 	var frac: float = float(g.mag) / w.mag; var col := WHITE if frac > 0.3 else (GOLD if g.mag > 0 else RED)
+	skew(Rect2(x - 484, y - 104, 510, 166), Color("#06111c99"), 14)
+	c.draw_rect(Rect2(x + 13, y - 92, 3, 104), ICE if frac > 0.3 else col)
 	var rw := T(FM, str(g.res), Vector2(x, y), 38, DIM, 2)
 	c.draw_line(Vector2(x - rw - 14, y - 40), Vector2(x - rw - 22, y + 4), Color(1, 1, 1, 0.35), 2, true)
 	T(FB, str(g.mag), Vector2(x - rw - 34, y + 4), 82, col, 2)
@@ -253,6 +257,7 @@ func _ammo(p: Player, S: Vector2) -> void:
 func _health(p: Player, S: Vector2) -> void:
 	var x := 60.0; var y := S.y - 62; var k := p.hp / p.max_hp; var w := 330.0; var col := WHITE if k > 0.45 else (GOLD if k > 0.25 else RED)
 	if p.jug > 0: col = GOLD
+	skew(Rect2(x - 22, y - 51, w + 38, 88), Color("#06111c99"), 8)
 	T(FS, "DU", Vector2(x, y - 14), 27); T(FM, "%s %d%s" % [Rec.rank().to_upper(), Settings.level(), "  P%d" % Settings.prestige if Settings.prestige else ""], Vector2(x + 38, y - 14), 21, DIM); T(FB, str(ceili(p.hp)), Vector2(x + w, y - 14), 30, col, 2)
 	skew(Rect2(x, y, w, 12), Color(0, 0, 0, 0.5), 4); skew(Rect2(x, y, w * clampf(hp_lag / p.max_hp, 0, 1), 12), Color(1, 0.3, 0.2, 0.7), 4); skew(Rect2(x, y, w * k, 12), col, 4)
 	if p.armor > 0: skew(Rect2(x, y + 17, w * p.armor / 100.0, 7), BLUE, 3)
@@ -268,8 +273,29 @@ func _sv(p: Player, S: Vector2) -> void:
 	var x := 40.0; var y := 322.0; cash_t -= get_process_delta_time()
 	skew(Rect2(x, y, 286, 40), Color(0.02, 0.03, 0.04, 0.55), 5); T(FB, eur(p.money), Vector2(x + 16, y + 31), 31, Color(0.55, 1.0, 0.65))
 	if cash_t > 0: T(FB, "+" + eur(cash_n), Vector2(x + 272, y + 30), 26, a_(GOLD, cash_t * 2), 2)
+	var sv := game.sv
+	var cx := S.x * 0.5
 	if game.wave_left <= 0 and game.wave_t > 0 and not game.frozen and not game.over:
-		var n: int = game.humans().size(); T(FS, Settings.key("ready") + "   NÄCHSTE WELLE STARTEN" + ("   %d/%d BEREIT" % [game.sv.ready_n, n] if n > 1 else ""), Vector2(S.x * 0.5, 74), 26, a_(WHITE, 0.9), 1); T(FB, "NÄCHSTE WELLE IN %d" % ceili(game.wave_t), Vector2(S.x * 0.5, 44), 32, GOLD, 1)
+		var n: int = game.humans().size()
+		var prompt := Settings.key("ready") + "   BEREIT MELDEN"
+		if sv.ready_.has(p.nid): prompt = "DU BIST BEREIT"
+		if n > 1: prompt += "    /    %d VON %d" % [sv.ready_n, n]
+		if game.wave_t <= 3: prompt = "ANGRIFF STEHT BEVOR"
+		if sv.dividend > 0: prompt += "      +%s TEAMPRÄMIE" % eur(sv.dividend)
+		var tint := RED if game.wave_t <= 5 else ICE
+		skew(Rect2(cx - 405, 16, 810, 85), INK)
+		T(FB, sv.briefing().to_upper(), Vector2(cx, 51), 27, WHITE, 1)
+		T(FS, prompt, Vector2(cx, 84), 22, tint, 1)
+		c.draw_rect(Rect2(cx - 400, 98, 800 * clampf(game.wave_t / (12.0 if game.wave == 0 else sv.pause_len), 0, 1), 3), tint)
+	elif game.wave_left > 0 and not game.over:
+		if sv.chain_time > 0:
+			skew(Rect2(40, 372, 286, 38), INK)
+			T(FB, "SERIE  ×%d" % sv.chain, Vector2(56, 400), 24, ICE)
+			var reward := "+100 $" if sv.chain % 3 == 0 else "%d / 3" % (sv.chain % 3)
+			T(FS, reward, Vector2(312, 400), 22, GOLD, 2)
+			c.draw_rect(Rect2(40, 410, 286 * sv.chain_time / sv.CHAIN_TIME, 3), ICE)
+		if p.alive and sv.fallen():
+			T(FS, "KAUFSTATION    /    " + sv.fallen().nick.to_upper() + " ZURÜCKHOLEN    " + eur(sv.RESCUE), Vector2(cx, 124), 23, GOLD, 1)
 	for b in game.bots:
 		if b.kind == Game.Survival.JUGG and b.alive:
 			var w := 620.0; var bx := S.x * 0.5 - w * 0.5; T(FB, "JUGGERNAUT", Vector2(S.x * 0.5, 46), 30, RED, 1); c.draw_rect(Rect2(bx - 2, 58, w + 4, 16), Color(0, 0, 0, 0.6)); c.draw_rect(Rect2(bx, 60, w * clampf(b.hp / b.max_hp, 0, 1), 12), RED); break
@@ -344,7 +370,16 @@ func _proj(p: Player, w: Vector3, S: Vector2) -> Vector2:
 func _score(S: Vector2) -> void:
 	var x := 40.0; var y := 272.0
 	if game.mode == 2:
-		skew(Rect2(x, y, 286, 44), Color(0.02, 0.03, 0.04, 0.55), 5); T(FB, "WELLE %d" % game.wave, Vector2(x + 16, y + 33), 31, GOLD); T(FS, "%d GEGNER" % maxi(game.wave_left, 0) if game.wave_left > 0 else "NÄCHSTE IN %d" % ceili(game.wave_t), Vector2(x + 272, y + 31), 25, WHITE, 2); return
+		var fighting := game.wave_left > 0
+		var stage := game.wave if fighting else game.wave + 1
+		var left := "%d ÜBRIG" % game.wave_left if fighting else "AUSRÜSTEN"
+		skew(Rect2(x, y, 286, 44), INK, 5)
+		T(FB, "WELLE %02d" % stage, Vector2(x + 16, y + 32), 30, GOLD)
+		T(FS, left, Vector2(x + 272, y + 31), 23, WHITE, 2)
+		if fighting:
+			var ratio := clampf(float(game.wave_left) / maxi(1, game.sv.wave_total), 0, 1)
+			c.draw_rect(Rect2(x, y + 44, 286 * ratio, 4), RED if game.wave_left <= 3 else ICE)
+		return
 	if Game.Modes.solo(game.mode):
 		var L: Array = game.mx.rank(); var pl: int = L.find(game.player) + 1; var top: Soldier = L[1] if pl == 1 else L[0]
 		for t in 2:
@@ -383,7 +418,7 @@ func _dead(p: Player, S: Vector2) -> void:
 		var nm: String = p.killer.w.name if p.killer is Bot else ""; icon(nm, Rect2(S.x * 0.5 + 190, y - 34, 192, 64)); T(FS, nm, Vector2(S.x * 0.5 + 400, y + 8), 25)
 		T(FM, "%d LP übrig" % ceili(maxf(p.killer.hp, 0)), Vector2(S.x * 0.5 - 190, y + 8), 25, DIM, 2)
 	else: T(FB, "GEFALLEN", Vector2(S.x * 0.5, y + 14), 54, RED, 1)
-	if game.mode == 2 and not game.over: T(FS, "DU KOMMST MIT DER NÄCHSTEN WELLE ZURÜCK", Vector2(S.x * 0.5, y + 78), 28, GOLD, 1)
+	if game.mode == 2 and not game.over: T(FS, "RÜCKKEHR AN DER KAUFSTATION ODER ZUR NÄCHSTEN WELLE", Vector2(S.x * 0.5, y + 78), 28, GOLD, 1)
 	if game.respawn.has(p): T(FS, Settings.key("use") + "   SOFORT WEITERSPIELEN          AUTOMATISCH IN %d" % ceili(maxf(game.respawn[p], 0)), Vector2(S.x * 0.5, y + 78), 28, GOLD, 1)
 
 func _board(S: Vector2, y0: float) -> void:
@@ -424,7 +459,9 @@ func _draw_map() -> void:
 	var pos = p.global_position; var x := Transform2D(p.yaw, Vector2(sc, sc), 0, m) * Transform2D(0, -Vector2(400 + pos.x * 10, 480 + pos.z * 10))
 	map.draw_set_transform_matrix(x); map.draw_texture(map_vp.get_texture(), Vector2.ZERO, Color(1, 1, 1, 0.9)); map.draw_set_transform_matrix(Transform2D())
 	var sweep := fmod(p.now(), 2.2) / 2.2
-	if game.uav[p.team] > 0: map.draw_arc(m, sweep * 260, 0, TAU, 48, Color(0.5, 0.85, 1, 0.35 * (1 - sweep)), 3, true)
+	# Wenn nur noch zwei Gegner übrig sind, kurze Suchimpulse bis an den Kartenrand.
+	var scan: bool = game.sv != null and game.wave_left in [1, 2] and sweep < 0.32
+	if game.uav[p.team] > 0 or scan: map.draw_arc(m, sweep * 260, 0, TAU, 48, Color(0.5, 0.85, 1, 0.35 * (1 - sweep)), 3, true)
 	for f in game.flags:
 		var q := (x * Vector2(400 + f.pos.x * 10, 480 + f.pos.z * 10)).clamp(Vector2(14, 14), sz - Vector2(14, 14)); var fc: Color = WHITE if f.own < 0 else (BLUE if not game.other(f.own) else RED)
 		map.draw_circle(q, 11, Color(0, 0, 0, 0.65)); map.draw_string(FB, q + Vector2(-5, 7), f.name, 0, -1, 21, fc)
@@ -437,9 +474,13 @@ func _draw_map() -> void:
 		var q := x * Vector2(400 + s.global_position.x * 10, 480 + s.global_position.z * 10)
 		if s.team == p.team:
 			q = q.clamp(Vector2(6, 6), sz - Vector2(6, 6)); var d := Vector2(-sin(s.body_yaw), -cos(s.body_yaw)).rotated(p.yaw); _arrow(q, d, 7, BLUE)
+		elif scan:
+			q = q.clamp(Vector2(9, 9), sz - Vector2(9, 9))
+			map.draw_circle(q, 5, RED)
+			map.draw_arc(q, 7 + sweep * 26, 0, TAU, 20, a_(RED, 1.0 - sweep * 3), 2)
 		elif game.uav[p.team] > 0 or p.now() - s.last_shot < 1.4: map.draw_circle(q, 6.5, Color(0, 0, 0, 0.5)); map.draw_circle(q, 5, RED)
 	_arrow(m, Vector2.UP, 10, WHITE)
-	map.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, 0.22), false, 2); map.draw_rect(Rect2(0, 0, 60, 3), GOLD)
+	map.draw_rect(Rect2(Vector2.ZERO, sz), Color(1, 1, 1, 0.22), false, 2); map.draw_rect(Rect2(0, 0, 60, 3), ICE)
 func _arrow(q: Vector2, d: Vector2, r: float, col: Color) -> void:
 	var s := d.orthogonal(); map.draw_colored_polygon(PackedVector2Array([q + d * r * 1.35, q + s * r * 0.85 - d * r * 0.8, q - d * r * 0.35, q - s * r * 0.85 - d * r * 0.8]), col)
 

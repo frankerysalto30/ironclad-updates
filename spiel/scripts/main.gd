@@ -1,7 +1,8 @@
 extends Node
 ## Ladebildschirm, Menüs, Einstellungen und Matchstart.
 
-const GOLD := Color(1.0, 0.76, 0.32)
+const GOLD := Color("#ffc260")
+const ICE := Color("#62e3da")
 const WHITE := Color(0.95, 0.96, 0.97)
 const DIM := Color(0.72, 0.77, 0.82)
 const MODI := ["Team-Deathmatch", "Herrschaft", "Überleben", "1 gegen 1", "Frei für alle", "Abschuss bestätigt", "Stützpunkt", "Waffenspiel"]
@@ -95,8 +96,18 @@ func _theme() -> void:
 	var t := Theme.new(); t.default_font = HUD.FS; t.default_font_size = 28
 	var fl := func(c: Color, b := Color.TRANSPARENT, lw := 0) -> StyleBoxFlat:
 		var s := StyleBoxFlat.new(); s.bg_color = c; s.content_margin_left = 22; s.content_margin_right = 18; s.content_margin_top = 9; s.content_margin_bottom = 9; s.border_color = b; s.border_width_left = lw; return s
-	t.set_stylebox("normal", "Button", fl.call(Color(0.03, 0.045, 0.055, 0.62))); t.set_stylebox("hover", "Button", fl.call(Color(0.30, 0.21, 0.06, 0.85), GOLD, 5)); t.set_stylebox("pressed", "Button", fl.call(Color(0.45, 0.31, 0.08, 0.95), GOLD, 5)); t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
-	t.set_color("font_color", "Button", WHITE); t.set_color("font_hover_color", "Button", GOLD); t.set_color("font_pressed_color", "Button", GOLD); t.set_color("font_hover_pressed_color", "Button", GOLD)
+	t.set_stylebox("normal", "Button", fl.call(Color("#0c1926de"), Color("#486271"), 3))
+	t.set_stylebox("hover", "Button", fl.call(Color("#143e49f5"), ICE, 6))
+	t.set_stylebox("pressed", "Button", fl.call(Color("#164453"), ICE, 6))
+	t.set_stylebox("hover_pressed", "Button", fl.call(Color("#19545f"), ICE, 6))
+	var focus := StyleBoxFlat.new()
+	focus.draw_center = false
+	focus.border_color = ICE
+	focus.set_border_width_all(2)
+	t.set_stylebox("focus", "Button", focus)
+	t.set_color("font_color", "Button", WHITE)
+	for state in ["hover", "pressed", "hover_pressed", "focus"]:
+		t.set_color("font_" + state + "_color", "Button", ICE)
 	var g: StyleBoxFlat = fl.call(Color(1, 1, 1, 0.14)); g.content_margin_top = 4; g.content_margin_bottom = 4; var ga: StyleBoxFlat = fl.call(GOLD); ga.content_margin_top = 4; ga.content_margin_bottom = 4
 	t.set_stylebox("slider", "HSlider", g); t.set_stylebox("grabber_area", "HSlider", ga); t.set_stylebox("grabber_area_highlight", "HSlider", ga)
 	thm = t
@@ -107,7 +118,7 @@ func _btn(s: String, cb: Callable, size := 34, w := 0.0) -> Button:
 	b.mouse_entered.connect(func(): if not b.disabled: Lib.play2d(self, "ui_hover", -14))
 	b.pressed.connect(func(): Lib.play2d(self, "ui_click", -8); cb.call()); return b
 func _panel(pos: Vector2, size: Vector2) -> VBoxContainer:
-	var p := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = Color(0.02, 0.03, 0.038, 0.78); s.border_color = GOLD; s.border_width_top = 3; for m in ["left", "right", "top", "bottom"]: s.set("content_margin_" + m, 28)
+	var p := PanelContainer.new(); var s := StyleBoxFlat.new(); s.bg_color = Color("#08131fe8"); s.border_color = ICE; s.border_width_top = 3; for m in ["left", "right", "top", "bottom"]: s.set("content_margin_" + m, 28)
 	p.add_theme_stylebox_override("panel", s); p.position = pos; p.custom_minimum_size = size; page.add_child(p); var v := VBoxContainer.new(); v.add_theme_constant_override("separation", 10); p.add_child(v); return v
 func _pick(par: Control, title: String, opts: Array, cur: int, cb: Callable) -> void:
 	if title: par.add_child(_lbl(title, 22, DIM))
@@ -154,11 +165,47 @@ func _head(s: String, back: String) -> void:
 	var l := _lbl(s, 76, WHITE, HUD.FB); l.position = Vector2(110, 60); page.add_child(l)
 	var b := _btn("‹  ZURÜCK" if back != "resume" else "WEITERSPIELEN", func(): Settings.save_cfg(); net.tell_look(); _open(back), 28, 200); page.add_child(b); b.anchor_top = 1; b.anchor_bottom = 1; b.offset_left = 110; b.offset_top = -110; b.offset_bottom = -55
 
+func _caption(txt: String, pos: Vector2, pt: int, color: Color, font: Font = HUD.FS) -> Label:
+	var label := _lbl(txt, pt, color, font)
+	label.position = pos
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	page.add_child(label)
+	return label
+
 func _p_main() -> void:
-	var v := VBoxContainer.new(); v.position = Vector2(110, 110); v.add_theme_constant_override("separation", 0); page.add_child(v)
-	v.add_child(_lbl("IRONCLAD", 170, WHITE, HUD.FB)); v.add_child(_lbl(" ".join(Maps.LIST[clampi(Settings.map, 0, Maps.LIST.size() - 1)].name.to_upper().split("")), 42, GOLD, HUD.FS))
-	var m := VBoxContainer.new(); m.position = Vector2(110, 410); m.add_theme_constant_override("separation", 8); page.add_child(m)
-	m.add_child(_btn("KAMPAGNE", func(): _open("camp"), 46, 470)); m.add_child(_btn("GEFECHT STARTEN", func(): _open("play"), 46, 470)); m.add_child(_btn("MIT FREUNDEN SPIELEN", func(): _open("mp"), 36, 470)); m.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 36, 470)); m.add_child(_btn("SOLDATENAKTE", func(): _open("rec"), 36, 470)); m.add_child(_btn("EINSTELLUNGEN", func(): _open("set"), 36, 470)); m.add_child(_btn("STEUERUNG UND MITWIRKENDE", func(): _open("info"), 36, 470)); m.add_child(_btn("BEENDEN", func(): Settings.save_cfg(); get_tree().quit(), 36, 470))
+	var arena: String = Maps.LIST[clampi(Settings.map, 0, Maps.LIST.size() - 1)].name
+	_caption("TERMINAL    /    " + arena.to_upper(), Vector2(110, 48), 26, ICE)
+	_caption("IRONCLAD", Vector2(102, 90), 148, WHITE, HUD.FB)
+	var m := VBoxContainer.new()
+	m.position = Vector2(110, 295)
+	m.add_theme_constant_override("separation", 7)
+	page.add_child(m)
+	var featured := _btn("", func(): Settings.mode = 2; _open("play"), 32, 585)
+	featured.name = "Ueberleben"
+	featured.tooltip_text = "Überleben einrichten"
+	var surface: StyleBoxFlat = thm.get_stylebox("normal", "Button").duplicate()
+	surface.bg_color = Color("#11343feb")
+	surface.border_color = ICE
+	surface.border_width_left = 6
+	featured.add_theme_stylebox_override("normal", surface)
+	featured.custom_minimum_size.y = 119
+	m.add_child(featured)
+	var top := _lbl("ÜBERLEBEN", 48, ICE, HUD.FB)
+	top.position = Vector2(24, 9)
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	featured.add_child(top)
+	var sub := _lbl("WELLENMODUS    /    REKORD  %02d    /    EINRICHTEN  ›" % Settings.best_wave, 21, WHITE, HUD.FS)
+	sub.position = Vector2(26, 74)
+	sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	featured.add_child(sub)
+	m.add_child(_btn("MIT FREUNDEN SPIELEN", func(): _open("mp"), 36))
+	m.add_child(_btn("GEFECHT STARTEN", func(): _open("play"), 36))
+	m.add_child(_btn("KAMPAGNE", func(): _open("camp"), 36))
+	m.add_child(_btn("AUSRÜSTUNG", func(): tab = 0; _open("gear"), 31))
+	m.add_child(_btn("SOLDATENAKTE", func(): _open("rec"), 31))
+	m.add_child(_btn("EINSTELLUNGEN", func(): _open("set"), 31))
+	m.add_child(_btn("STEUERUNG UND MITWIRKENDE", func(): _open("info"), 28))
+	m.add_child(_btn("BEENDEN", func(): Settings.save_cfg(); get_tree().quit(), 28))
 	var s := VBoxContainer.new(); var pn := PanelContainer.new(); var ps := StyleBoxFlat.new(); ps.bg_color = Color(0.02, 0.03, 0.04, 0.66); ps.border_color = GOLD; ps.border_width_top = 2; ps.set_content_margin_all(24); pn.add_theme_stylebox_override("panel", ps); page.add_child(pn); pn.add_child(s)
 	pn.anchor_left = 1; pn.anchor_right = 1; pn.offset_left = -520; pn.offset_right = -110; pn.offset_top = 60; s.custom_minimum_size.x = 360
 	s.add_child(_lbl("%s   %d" % [Rec.rank().to_upper(), Settings.level()], 42, GOLD, HUD.FB)); var pb := ProgressBar.new(); pb.max_value = 1; pb.value = Settings.level_frac(); pb.show_percentage = false; pb.custom_minimum_size.y = 8
@@ -173,7 +220,7 @@ func _p_main() -> void:
 
 func _p_play() -> void:
 	_head("GEFECHT", "main"); var v := _panel(Vector2(110, 180), Vector2(880, 0))
-	var info := _lbl("", 25, DIM); var tx := ["Zwei Teams, sechs gegen sechs. Wer zuerst 50 Abschüsse hat, gewinnt.", "Erobere die Punkte A, B und C und halte sie. Jeder gehaltene Punkt bringt laufend Zähler bis 150.", "Immer stärkere Wellen mit sieben Gegnerarten. Verdiene Geld und kaufe Waffen, Streaks und Trupps." + ("  Dein Rekord: Welle %d." % Settings.best_wave if Settings.best_wave else ""), "Duell ohne Team. Wer zuerst 15 Abschüsse hat, gewinnt. Allein spielst du gegen einen Bot.", "Acht Spieler, keine Teams. Wer zuerst 20 Abschüsse hat, gewinnt.", "Gefallene lassen Marken fallen. Nur eingesammelte Marken zählen, eigene Marken verweigern dem Gegner den Punkt. Ziel sind 30.", "Ein Stützpunkt, der jede Minute wandert. Wer ihn allein hält, bekommt jede Sekunde einen Punkt. Ziel sind 150.", "Jeder gegen jeden. Alle starten mit der Pistole, jeder Abschuss bringt die nächste von 14 Waffen. Ein Messertreffer stuft das Opfer zurück."]
+	var info := _lbl("", 25, DIM); var tx := ["Zwei Teams, sechs gegen sechs. Wer zuerst 50 Abschüsse hat, gewinnt.", "Erobere die Punkte A, B und C und halte sie. Jeder gehaltene Punkt bringt laufend Zähler bis 150.", "Drei schnelle Abschüsse bringen allen 100 $. Rüste zwischen Wellen nach. Jede fünfte Welle bringt schwere Gegner." + ("  Dein Rekord: Welle %d." % Settings.best_wave if Settings.best_wave else ""), "Duell ohne Team. Wer zuerst 15 Abschüsse hat, gewinnt. Allein spielst du gegen einen Bot.", "Acht Spieler, keine Teams. Wer zuerst 20 Abschüsse hat, gewinnt.", "Gefallene lassen Marken fallen. Nur eingesammelte Marken zählen, eigene Marken verweigern dem Gegner den Punkt. Ziel sind 30.", "Ein Stützpunkt, der jede Minute wandert. Wer ihn allein hält, bekommt jede Sekunde einen Punkt. Ziel sind 150.", "Jeder gegen jeden. Alle starten mit der Pistole, jeder Abschuss bringt die nächste von 14 Waffen. Ein Messertreffer stuft das Opfer zurück."]
 	_pick(v, "MODUS", MODI, Settings.mode, func(i): Settings.mode = i; info.text = tx[i]); info.text = tx[Settings.mode]; info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART; info.custom_minimum_size.y = 64; v.add_child(info)
 	_pick(v, "KARTE", Maps.LIST.map(func(q): return q.name), Settings.map, func(i): Settings.map = i; _open.call_deferred("play"))
 	_pick(v, "GEGNER", DIFFS, Settings.diff, func(i): Settings.diff = i)
@@ -468,7 +515,7 @@ func _start(cfg := {}) -> void:
 	game = Game.new(); game.process_mode = Node.PROCESS_MODE_PAUSABLE; add_child(game); game.map_i = map_i; game.start(world, cfg.get("mode", Settings.mode), cfg, net if cfg.has("roster") else null); game.finished.connect(func(): var story: bool = game.cp != null; _end_game(); _menu(); if story: mis = -1; _open("camp"))
 	game.shop.connect(func(): _pause("shop"))
 	game.cards.connect(func(): get_tree().create_timer(1.2, false).timeout.connect(func(): if game and game.sv and game.sv.ev.offer and page == null and game.player.alive: _pause("cards")))
-	if game.sv: game.sv.changed.connect(func(): if page and showing == "shop" and in_pause: _open.call_deferred("shop"))
+	if game.sv: game.sv.changed.connect(func(): if page and showing == "shop" and in_pause: _shop_refresh.call_deferred())
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; fpsw = [0.0, 0]
 	create_tween().tween_property(fade, "color:a", 0.0, 0.7)
 func _end_game() -> void:
@@ -485,6 +532,7 @@ func _resume() -> void:
 	if game: game.player.apply_loadout()
 func _pause(to := "pause") -> void:
 	if not game or in_pause or game.over: return
+	if to == "shop": shop_scroll = 0; shop_tab = 0
 	in_pause = true; get_tree().paused = not net.active; game.player.blocked = true; quick = to in ["gear", "shop"]; tab = 0; _open(to)
 
 func _notification(w: int) -> void:
@@ -513,6 +561,7 @@ func _input(e: InputEvent) -> void:
 
 func _process(dt: float) -> void:
 	if not cam: return
+	if game and in_pause and showing == "shop" and page: _shop_tick()
 	if game:
 		# Ruckelt es, erst die Auflösung und dann die Stufe senken. Gezählt werden auch einzelne lange Bilder.
 		if auto_q and Settings.auto_gfx and not in_pause and not game.frozen and DisplayServer.get_name() != "headless":
@@ -603,6 +652,22 @@ func _p_room(v: VBoxContainer) -> void:
 
 # ---------------------------------------------------------------- Kaufstation
 var shop_tab := 0
+var shop_status: Label
+var shop_rescue := ""
+var shop_scroll := 0
+var shop_list: ScrollContainer
+
+func _shop_refresh() -> void:
+	if not in_pause or showing != "shop" or not page or not game or not game.sv: return
+	if shop_tab == 0 and is_instance_valid(shop_list): shop_scroll = shop_list.scroll_vertical
+	_open("shop")
+
+func _shop_tick() -> void:
+	if not is_instance_valid(shop_status): return
+	shop_status.text = game.sv.briefing()
+	shop_status.add_theme_color_override("font_color", HUD.RED if game.wave_left > 0 or game.wave_t <= 5 else ICE)
+	if shop_rescue != game.sv.rescue_key(): _shop_refresh()
+
 var card_t := 0
 func _p_cards() -> void:
 	if game == null or game.sv == null: return
@@ -622,6 +687,8 @@ func _p_shop() -> void:
 	var sv = game.sv; var p := game.player; game.hud.visible = false
 	var l := _lbl("KAUFSTATION", 76, WHITE, HUD.FB); l.position = Vector2(110, 50); page.add_child(l)
 	var m := _lbl(HUD.eur(p.money), 64, Color(0.55, 1.0, 0.65), HUD.FB); m.position = Vector2(560, 60); page.add_child(m)
+	shop_status = _caption(sv.briefing(), Vector2(930, 78), 25, ICE)
+	shop_rescue = sv.rescue_key()
 	var t := HBoxContainer.new(); t.position = Vector2(110, 160); t.add_theme_constant_override("separation", 6); page.add_child(t)
 	for i in 3: var b := _btn(sv.TABS[i], func(): shop_tab = i; _open("shop"), 32); b.toggle_mode = true; b.button_pressed = shop_tab == i; t.add_child(b)
 	var g := GridContainer.new(); g.columns = 2; g.position = Vector2(110, 240); g.add_theme_constant_override("h_separation", 12); g.add_theme_constant_override("v_separation", 8); page.add_child(g)
@@ -629,15 +696,37 @@ func _p_shop() -> void:
 		var w := p.wd(); var lv: int = p.gun().get("lvl", 0)
 		_ware(g, "ammo", "Munition auffüllen", "Für beide Waffen"); _ware(g, "up", "%s verbessern" % w.name, "Stufe %d von %d, je Stufe 25 %% mehr Schaden" % [lv, sv.MAX_LVL])
 		var sc := ScrollContainer.new(); sc.position = Vector2(110, 420); sc.custom_minimum_size = Vector2(1700, 500); sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED; page.add_child(sc)
+		shop_list = sc
+		sc.set_deferred("scroll_vertical", shop_scroll)
 		var g2 := GridContainer.new(); g2.columns = 4; g2.add_theme_constant_override("h_separation", 10); g2.add_theme_constant_override("v_separation", 8); sc.add_child(g2)
 		var h := _lbl("NEUE WAFFE   ersetzt %s" % w.name, 24, GOLD, HUD.FS); h.position = Vector2(110, 380); page.add_child(h)
 		for id in Weapons.LIST: _ware(g2, "gun:" + id, Weapons.LIST[id].name, Weapons.LIST[id].cls, 412, id)
 	else:
-		for q in (sv.GEAR if shop_tab == 1 else sv.HELP): _ware(g, q[0], q[1], q[2])
-	var bk := _btn("‹  WEITERSPIELEN   F", _resume, 28, 260); page.add_child(bk); bk.anchor_top = 1; bk.anchor_bottom = 1; bk.offset_left = 110; bk.offset_top = -100; bk.offset_bottom = -48
+		for q in (sv.GEAR if shop_tab == 1 else sv.HELP):
+			if q[0] == "team_ammo" and game.humans().size() < 2: continue
+			_ware(g, q[0], q[1], q[2])
+	if shop_rescue:
+		var rescue := HBoxContainer.new()
+		rescue.position = Vector2(960, 145)
+		page.add_child(rescue)
+		_ware(rescue, shop_rescue, "Rückkehr: " + sv.fallen().nick.left(14), "Jetzt zurück ins Gefecht holen", 720)
+	elif shop_tab == 0:
+		var quick_buy := HBoxContainer.new()
+		quick_buy.position = Vector2(960, 145)
+		page.add_child(quick_buy)
+		_ware(quick_buy, "armor", "Schutzweste", "Panzerung  %d / 100" % ceili(p.armor), 720)
+	else:
+		var supplies := HBoxContainer.new()
+		supplies.position = Vector2(960, 145)
+		page.add_child(supplies)
+		_ware(supplies, "ammo", "Munition auffüllen", "Für beide Waffen", 720)
+	_caption("TEAMPRÄMIE    /    3 Abschüsse in Folge    /    jeweils höchstens 5 s Abstand    /    +100 $ pro Spieler", Vector2(540, 986), 22, ICE)
+	var bk := _btn("‹  WEITERSPIELEN   " + Settings.key("use"), _resume, 28, 260); page.add_child(bk); bk.anchor_top = 1; bk.anchor_bottom = 1; bk.offset_left = 110; bk.offset_top = -100; bk.offset_bottom = -48
 func _ware(par: Control, key: String, name_: String, info: String, w := 780, id := "") -> void:
 	var sv = game.sv; var no: String = sv.deny(key); var cost: int = sv.price(key); var ok: bool = no == "" and game.player.money >= cost
 	var b := _btn("", func(): sv.buy(key), 28, w); b.custom_minimum_size.y = 80; b.disabled = not ok; par.add_child(b)
+	if ok: b.tooltip_text = "Nach Kauf übrig: " + HUD.eur(game.player.money - cost)
+	elif not no: b.tooltip_text = "Es fehlen " + HUD.eur(cost - game.player.money)
 	b.add_theme_stylebox_override("disabled", thm.get_stylebox("normal", "Button"))
 	var a := _lbl(name_, 30 if id == "" else 25, WHITE if ok else DIM, HUD.FS); a.position = Vector2(22, 8); b.add_child(a)
 	var i := _lbl(info, 21 if id == "" else 19, DIM); i.position = Vector2(22, 43); b.add_child(i)
